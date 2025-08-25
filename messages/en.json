@@ -1,0 +1,42 @@
+{
+  "Home": {
+    "introText1_title": "Monitor, Comply, Protect",
+    "introText1_subtitle": "Monitor, comply, and protect with our advanced waste management platform.",
+    "introText2_title": "Awareness Through Innovation",
+    "introText2_subtitle": "Empowering staff with real-time waste tracking for compliance and safety.",
+    "greeting": "Hello, {name}!",
+    "date": "Today's date: {date}"
+  },
+  "Auth": {
+    "welcome_back": "Welcome Back",
+    "signup": "Sign Up",
+    "signin": "Sign In",
+    
+    "create_an_account": "Create An Account",
+    "greeting": "Hello, {name}!",
+    "date": "Today's date: {date}",
+
+    "signin_card_title": "Welcome Back",
+    "signin_card_description": "Enter your hospital ID and password to access the waste monitoring system.",
+    "label_hospital_id": "Hospital ID",
+    
+    "placeholder_hospital_id": "e.g., HOSP12345",
+    "signin_link_forgot_password": "Forgot your password?",
+    "signin_button_google": "Sign In with Google",
+
+    "signup_card_title": "Register New Account",
+    "signup_card_description": "Create an account to manage hospital waste monitoring.",
+    "label_fullname": "Full Name",
+    "label_email": "Email Address",
+    
+    "label_password": "Password",
+    "label_confirm_password": "Confirm Password",
+    "signup_placeholder_fullname": "e.g., Dr. John Smith",
+    "signup_placeholder_email": "e.g., john.smith@hospital.org",
+    "signup_placeholder_hospital_id": "e.g., HOSP12345",
+    "signup_placeholder_password": "Create a strong password",
+    "signup_placeholder_confirm_password": "Re-enter your password",
+    "signup_button_register": "Register",
+    "signup_button_google": "Register with Google"
+  }
+}

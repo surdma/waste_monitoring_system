@@ -1,0 +1,388 @@
+import {
+  RobotData,
+  ActivityLog,
+  AlertItem,
+  HospitalStats,
+  WardData,
+  WasteBinData,
+  AirQualityData,
+  WardAlert,
+  ActivityLogEntry,
+  HealthRisk,
+} from "@/interfaces";
+
+// Robot Management Initial Data
+export const initialRobotFleet: RobotData = {
+  id: "RBT-001",
+  name: "MediBot Alpha",
+  status: "Active",
+  batteryLevel: 87,
+  currentTask: "Waste Collection - Ward A",
+  lastUpdate: new Date(),
+  currentWard: "Ward A",
+  efficiency: 94.2,
+  temperature: 42,
+  signalStrength: 89,
+  position: { x: 120, y: 80, floor: 1 },
+  route: [],
+  totalDistance: 12.4,
+  workingHours: 18.5,
+  collectionsToday: 0,
+  energySaved: 0,
+  alertsActive: 0,
+};
+
+export const initialRobotActivityLogs: ActivityLog[] = [
+  {
+    id: "1",
+    timestamp: new Date(2025, 7, 24, 4, 30),
+    robotId: "RBT-001",
+    activity: "Waste bin emptied successfully",
+    status: "Completed",
+    duration: 120,
+    location: "Ward A - Room 101",
+    priority: "Low",
+  },
+  {
+    id: "2",
+    timestamp: new Date(2025, 7, 24, 4, 15),
+    robotId: "RBT-001",
+    activity: "Navigation route optimized",
+    status: "Completed",
+    duration: 45,
+    location: "Corridor B",
+    priority: "Low",
+  },
+  {
+    id: "3",
+    timestamp: new Date(2025, 7, 24, 3, 45),
+    robotId: "RBT-002",
+    activity: "Battery level critical - charging initiated",
+    status: "In Progress",
+    duration: 1800,
+    location: "Charging Station A",
+    priority: "High",
+  },
+  {
+    id: "4",
+    timestamp: new Date(2025, 7, 24, 3, 30),
+    robotId: "RBT-003",
+    activity: "Routine diagnostic completed",
+    status: "Completed",
+    duration: 300,
+    location: "Ward B",
+    priority: "Low",
+  },
+  {
+    id: "5",
+    timestamp: new Date(2025, 7, 24, 3, 0),
+    robotId: "RBT-001",
+    activity: "Collection cycle started",
+    status: "Completed",
+    duration: 1200,
+    location: "Base Station",
+    priority: "Medium",
+  },
+];
+
+export const initialRobotAlerts: AlertItem[] = [
+  {
+    id: "1",
+    robotId: "RBT-002",
+    message: "Critical battery level - immediate charging required",
+    priority: "Critical",
+    timestamp: new Date(),
+    resolved: false,
+    category: "Power",
+    autoResolve: false,
+  },
+  {
+    id: "2",
+    robotId: "RBT-001",
+    message: "Efficiency above target - excellent performance",
+    priority: "Low",
+    timestamp: new Date(Date.now() - 300000),
+    resolved: false,
+    category: "Performance",
+    autoResolve: true,
+  },
+  {
+    id: "3",
+    robotId: "RBT-004",
+    message: "Scheduled maintenance in progress",
+    priority: "Medium",
+    timestamp: new Date(Date.now() - 1800000),
+    resolved: false,
+    category: "Maintenance",
+    autoResolve: false,
+  },
+];
+
+export const initialHospitalStats: HospitalStats = {
+  totalRobots: 4,
+  activeRobots: 2,
+  collectionsToday: 24,
+  efficiency: 91.5,
+  uptime: 94.2,
+  totalDistance: 58.5,
+  energySaved: 15.7,
+  alertsActive: 3,
+};
+
+// Ward Monitoring Initial Data
+export const initialWards: WardData[] = [
+  {
+    id: "WARD-A",
+    name: "Ward A - General Medicine",
+    floor: 1,
+    capacity: 30,
+    currentOccupancy: 24,
+    binCount: 4,
+    lastInspection: new Date(Date.now() - 3600000),
+  },
+  {
+    id: "WARD-B",
+    name: "Ward B - Surgery",
+    floor: 2,
+    capacity: 25,
+    currentOccupancy: 18,
+    binCount: 3,
+    lastInspection: new Date(Date.now() - 7200000),
+  },
+  {
+    id: "ICU",
+    name: "ICU - Intensive Care",
+    floor: 3,
+    capacity: 12,
+    currentOccupancy: 10,
+    binCount: 2,
+    lastInspection: new Date(Date.now() - 1800000),
+  },
+  {
+    id: "EMERGENCY",
+    name: "Emergency Department",
+    floor: 1,
+    capacity: 40,
+    currentOccupancy: 32,
+    binCount: 6,
+    lastInspection: new Date(Date.now() - 900000),
+  },
+];
+
+export const initialWasteBins: WasteBinData[] = [
+  {
+    id: "BIN-A1",
+    wardId: "WARD-A",
+    location: "Room 101",
+    fillLevel: 75,
+    capacity: 50,
+    lastEmptied: new Date(Date.now() - 14400000),
+    lastDrop: new Date(Date.now() - 1800000),
+    status: "High",
+    temperature: 22,
+    weight: 12.5,
+    segregationType: "General Waste",
+    collectionsToday: 2,
+  },
+  {
+    id: "BIN-A2",
+    wardId: "WARD-A",
+    location: "Nurse Station",
+    fillLevel: 45,
+    capacity: 40,
+    lastEmptied: new Date(Date.now() - 7200000),
+    lastDrop: new Date(Date.now() - 3600000),
+    status: "Medium",
+    temperature: 21,
+    weight: 8.2,
+    segregationType: "Medical Waste",
+    collectionsToday: 1,
+  },
+  {
+    id: "BIN-A3",
+    wardId: "WARD-A",
+    location: "Room 105",
+    fillLevel: 25,
+    capacity: 50,
+    lastEmptied: new Date(Date.now() - 10800000),
+    lastDrop: new Date(Date.now() - 5400000),
+    status: "Low",
+    temperature: 20,
+    weight: 5.1,
+    segregationType: "Recyclables",
+    collectionsToday: 1,
+  },
+];
+
+export const initialAirQuality: AirQualityData[] = [
+  {
+    id: "AIR-A1",
+    wardId: "WARD-A",
+    status: "Good",
+    pm25: 8.5,
+    pm10: 15.2,
+    co2: 420,
+    humidity: 45,
+    temperature: 22.5,
+    voc: 0.3,
+    airChangesPerHour: 12,
+    qualityIndex: 82,
+    lastSprayTriggered: new Date(Date.now() - 28800000),
+  },
+];
+
+export const initialWardAlerts: WardAlert[] = [
+  {
+    id: "ALERT-1",
+    wardId: "WARD-A",
+    type: "Waste",
+    priority: "High",
+    message: "Waste bin BIN-A1 at 75% capacity - prioritize collection",
+    timestamp: new Date(Date.now() - 1800000),
+    resolved: false,
+    autoResolve: false,
+    triggeredBy: "Fill level sensor",
+  },
+  {
+    id: "ALERT-2",
+    wardId: "WARD-A",
+    type: "Air",
+    priority: "Medium",
+    message: "Air quality index maintained above target levels",
+    timestamp: new Date(Date.now() - 3600000),
+    resolved: false,
+    autoResolve: true,
+    triggeredBy: "Air quality monitor",
+  },
+  {
+    id: "ALERT-3",
+    wardId: "WARD-A",
+    type: "Safety",
+    priority: "Low",
+    message: "Regular inspection completed - all systems operational",
+    timestamp: new Date(Date.now() - 7200000),
+    resolved: true,
+    autoResolve: false,
+    triggeredBy: "Scheduled inspection",
+  },
+];
+
+export const initialWardActivityLogs: ActivityLogEntry[] = [
+  {
+    id: "1",
+    timestamp: new Date(2025, 7, 24, 4, 30),
+    wardId: "WARD-A",
+    event: "Waste drop detected",
+    details: "BIN-A1 - General waste disposal",
+    priority: "Low",
+    category: "Waste Management",
+  },
+  {
+    id: "2",
+    timestamp: new Date(2025, 7, 24, 4, 15),
+    wardId: "WARD-A",
+    event: "Robot collection completed",
+    details: "BIN-A2 emptied successfully",
+    user: "RBT-001",
+    priority: "Low",
+    category: "Collection",
+  },
+  {
+    id: "3",
+    timestamp: new Date(2025, 7, 24, 3, 45),
+    wardId: "WARD-A",
+    event: "Air quality threshold triggered",
+    details: "Automatic spray system activated",
+    priority: "Medium",
+    category: "Air Quality",
+  },
+  {
+    id: "4",
+    timestamp: new Date(2025, 7, 24, 3, 30),
+    wardId: "WARD-A",
+    event: "Staff inspection logged",
+    details: "Visual inspection of all waste bins",
+    user: "Nurse Sarah M.",
+    priority: "Low",
+    category: "Inspection",
+  },
+  {
+    id: "5",
+    timestamp: new Date(2025, 7, 24, 3, 0),
+    wardId: "WARD-A",
+    event: "Segregation compliance check",
+    details: "WHO guidelines verification completed",
+    user: "Admin John D.",
+    priority: "Medium",
+    category: "Compliance",
+  },
+];
+
+export const initialHealthRisks: HealthRisk[] = [
+  {
+    id: "RISK-1",
+    type: "Infection",
+    level: "Low",
+    description: "Standard infection control protocols in effect",
+    mitigation: "Regular waste collection and air filtration systems",
+    affectedAreas: ["General areas"],
+  },
+  {
+    id: "RISK-2",
+    type: "Toxin",
+    level: "Low",
+    description: "Air quality within safe parameters",
+    mitigation: "Continuous air monitoring and ventilation",
+    affectedAreas: ["All ward areas"],
+  },
+];
+
+// Simulation Data Arrays
+export const simulationActivities = [
+  "Waste collection completed",
+  "Route optimization executed",
+  "Sensor calibration performed",
+  "Navigation checkpoint reached",
+  "System diagnostic passed",
+  "Battery status checked",
+  "Communication test successful",
+  "Task queue updated",
+];
+
+export const simulationLocations = [
+  "Ward A",
+  "Ward B",
+  "Ward C",
+  "ICU",
+  "Emergency",
+  "Surgery",
+  "Pharmacy",
+  "Laboratory",
+];
+
+export const robotTasks = [
+  "Collecting from Ward A",
+  "Collecting from Ward B",
+  "Moving to charging station",
+  "Idle - Awaiting instructions",
+  "En route to Ward A",
+  "Performing diagnostics",
+  "Optimizing route",
+];
+
+export const wardSimulationEvents = [
+  "Waste drop detected",
+  "Temperature reading updated",
+  "Air quality scan completed",
+  "Humidity level checked",
+  "System diagnostic performed",
+  "Sensor calibration verified",
+];
+
+export const wardSimulationDetails = [
+  "Automatic sensor reading",
+  "Environmental monitoring system",
+  "IoT data collection",
+  "Routine system check",
+  "Quality assurance protocol",
+];
