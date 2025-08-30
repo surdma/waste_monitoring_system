@@ -7,13 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-
-import {
-  Calendar,
-  CheckCircle,
-  ArrowUpCircle,
-  MapPin,
-} from "lucide-react";
+import { Calendar, CheckCircle, ArrowUpCircle, MapPin } from "lucide-react";
 
 import useRobotSystem from "@/hooks/use-robot-system";
 
@@ -34,82 +28,82 @@ import {
 } from "@/components/ui/select";
 
 import { Progress } from "@/components/ui/progress";
-import useUser from "@/hooks/use-user";
 import { getPriorityConfig, getStatusConfig } from "@/utils/configs";
 import { formatTime, formatDateTime } from "@/utils/formatters";
+import { useUserStore } from "@/stores/userStore";
+import { useSettingStore } from "@/stores/useSettingStore";
+import { useRobotStore } from "@/stores/useRobotStore";
 
+const DiaglogSection: React.FC = () => {
+  const { user } = useUserStore();
 
+  const robotSystem = useRobotSystem();
 
-const DiaglogSection: React.FC<{
-  userHook: ReturnType<typeof useUser>;
-  robotSystem: ReturnType<typeof useRobotSystem>;
-}> = ({userHook, robotSystem}) => {
+   const { robot } = useRobotStore();
+
+  const {
+    editSettingsOpen,
+    setEditSettingsOpen,
+    maintenanceOpen,
+    setMaintenanceOpen,
+    robotDetailsOpen,
+    setRobotDetailsOpen,
+  } = useSettingStore();
 
   //
-  const robotFleet = robotSystem.robotFleet;
-  const robotDetailsOpen = robotSystem.robotDetailsOpen;
-  const editSettingsOpen = robotSystem.editSettingsOpen;
-  const maintenanceOpen = robotSystem.maintenanceOpen;
+
   const alertDetailsOpen = robotSystem.alertDetailsOpen;
   const selectedAlert = robotSystem.selectedAlert;
   const selectedWards = robotSystem.selectedWards;
   const activityLogs = robotSystem.activityLogs;
-  
 
   //
-  const setRobotDetailsOpen = robotSystem.setRobotDetailsOpen;
-  const setEditSettingsOpen = robotSystem.setEditSettingsOpen;
-  const setMaintenanceOpen = robotSystem.setMaintenanceOpen;
+
   const setAlertDetailsOpen = robotSystem.setAlertDetailsOpen;
   const setSelectedWards = robotSystem.setSelectedWards;
 
   //
-  const statusConfig = getStatusConfig(robotFleet.status);
+  if(!robot) return null;
+  
+  const statusConfig = getStatusConfig(robot.status);
   const StatusIcon = statusConfig.icon;
 
   return (
     <>
       {/* Enhanced Robot Details Modal */}
       <Dialog open={robotDetailsOpen} onOpenChange={setRobotDetailsOpen}>
-        <DialogContent className="max-w-4xl dark:bg-slate-900/95 backdrop-blur-xl dark:border-slate-700">
+        <DialogContent className="flex flex-col dark:bg-slate-900/95 backdrop-blur-xl dark:border-slate-700 overflow-hidden">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold ">
-              {robotFleet.name} - Detailed Analytics
+              {robot?.name} - Detailed Analytics
             </DialogTitle>
             <DialogDescription className="text-slate-400">
               Comprehensive overview and advanced controls for the autonomous
               waste collection robot
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-6">
+          <div className="space-y-6 overflow-y-scroll h-[65vh] sm:h-full scrollbar-hide">
             {/* Status Overview */}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-         
               <div className="dark:bg-slate-800/50 rounded-xl p-4 border dark:border-slate-700">
-                <Label className="text-sm font-medium ">
-                  Status
-                </Label>
+                <Label className="text-sm font-medium ">Status</Label>
                 <Badge
                   className={`bg-gradient-to-r ${statusConfig.color}  mt-1`}
                 >
                   <StatusIcon className="w-4 h-4 mr-1" />
-                  {robotFleet.status}
+                  {robot?.status}
                 </Badge>
               </div>
               <div className="dark:bg-slate-800/50 rounded-xl p-4 border dark:border-slate-700">
-                <Label className="text-sm font-medium ">
-                  Current Ward
-                </Label>
+                <Label className="text-sm font-medium ">Current Ward</Label>
                 <p className="text-xl font-bold text-purple-400">
-                  {robotFleet.currentWard}
+                  {robot?.currentWard}
                 </p>
               </div>
               <div className="dark:bg-slate-800/50 rounded-xl p-4 border dark:border-slate-700">
-                <Label className="text-sm font-medium ">
-                  Efficiency
-                </Label>
+                <Label className="text-sm font-medium ">Efficiency</Label>
                 <p className="text-xl font-bold text-emerald-400">
-                  {robotFleet.efficiency.toFixed(1)}%
+                  {robot?.efficiency.toFixed(1)}%
                 </p>
               </div>
             </div>
@@ -124,15 +118,15 @@ const DiaglogSection: React.FC<{
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">Current Level</span>
                     <span className="font-bold text-xl ">
-                      {robotFleet.batteryLevel}%
+                      {robot?.batteryLevel}%
                     </span>
                   </div>
-                  <Progress value={robotFleet.batteryLevel} className="h-3" />
-                  <div className="flex flex-col sm:flex-row text-sm">
+                  <Progress value={robot?.batteryLevel} className="h-3" />
+                  <div className="flex flex-col space-y-2 sm:space-y-0 sm:flex-row text-sm">
                     <div>
                       <span className="text-slate-400">Temperature: </span>
                       <span className="font-medium ">
-                        {robotFleet.temperature.toFixed(2)}°C
+                        {robot?.temperature.toFixed(2)}°C
                       </span>
                     </div>
 
@@ -145,17 +139,15 @@ const DiaglogSection: React.FC<{
               </div>
 
               <div className="dark:bg-slate-800/30 rounded-xl p-4 border dark:border-slate-700">
-                <Label className="text-lg font-semibold ">
-                  System Status
-                </Label>
+                <Label className="text-lg font-semibold ">System Status</Label>
                 <div className="mt-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">Signal Strength</span>
                     <span className="font-bold ">
-                      {robotFleet.signalStrength}%
+                      {robot?.signalStrength}%
                     </span>
                   </div>
-                  <Progress value={robotFleet.signalStrength} className="h-3" />
+                  <Progress value={robot?.signalStrength} className="h-3" />
                   <div className="flex flex-col gap-4 text-sm">
                     <div className="flex items-center space-x-2">
                       <div className="w-2 h-2 bg-green-500 rounded-full" />
@@ -177,20 +169,18 @@ const DiaglogSection: React.FC<{
               <ScrollArea className="h-40 mt-4">
                 <div className="space-y-3">
                   {activityLogs
-                    .filter((log) => log.robotId === robotFleet.id)
+                    .filter((log) => log.robotId === robot?.id)
                     .slice(0, 8)
                     .map((log) => (
                       <div
                         key={log.id}
-                        className="flex items-center space-x-3 text-sm"
+                        className="flex items-center space-x-3 text-xm"
                       >
                         <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0" />
                         <span className="text-slate-400 min-w-20">
                           {formatTime(log.timestamp)}
                         </span>
-                        <span className="font-medium ">
-                          {log.activity}
-                        </span>
+                        <span className="font-medium text-sm">{log.activity}</span>
                         <Badge
                           variant="secondary"
                           className="ml-auto text-xs dark:bg-slate-700 "
@@ -203,8 +193,8 @@ const DiaglogSection: React.FC<{
               </ScrollArea>
             </div>
 
-            {userHook.userRole === "Admin" && (
-              <div className="flex justify-end space-x-3 pt-4 border-t dark:border-slate-700">
+            {user.role === "Admin" && (
+              <div className="flex flex-col sm:flex-row justify-end space-x-3 pt-4 space-y-2 sm:space-y-0 border-t dark:border-slate-700">
                 <Button
                   variant="outline"
                   onClick={() => setMaintenanceOpen(true)}
@@ -212,7 +202,7 @@ const DiaglogSection: React.FC<{
                   <Calendar className="w-4 h-4 mr-2" />
                   Schedule Maintenance
                 </Button>
-                <Button >
+                <Button>
                   <MapPin className="w-4 h-4 mr-2" />
                   Update Assignment
                 </Button>
@@ -235,9 +225,7 @@ const DiaglogSection: React.FC<{
           </DialogHeader>
           <div className="space-y-6">
             <div className="dark:bg-slate-800/30 rounded-xl p-4 border dark:border-slate-700">
-              <Label className="text-lg font-semibold ">
-                Ward Assignments
-              </Label>
+              <Label className="text-lg font-semibold ">Ward Assignments</Label>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 {[
                   "Ward A",
@@ -266,10 +254,7 @@ const DiaglogSection: React.FC<{
                       }}
                       className="rounded border-slate-500"
                     />
-                    <Label
-                      htmlFor={ward}
-                      className="text-sm font-medium "
-                    >
+                    <Label htmlFor={ward} className="text-sm font-medium ">
                       {ward}
                     </Label>
                   </div>
@@ -285,7 +270,9 @@ const DiaglogSection: React.FC<{
                 <Input
                   type="number"
                   value={robotSystem.batteryThreshold}
-                  onChange={(e) => robotSystem.setBatteryThreshold(Number(e.target.value))}
+                  onChange={(e) =>
+                    robotSystem.setBatteryThreshold(Number(e.target.value))
+                  }
                   min="10"
                   max="50"
                   className="mt-2 dark:bg-slate-800/50 border-slate-600 "
@@ -299,7 +286,9 @@ const DiaglogSection: React.FC<{
                 <Input
                   type="number"
                   value={robotSystem.stuckDuration}
-                  onChange={(e) => robotSystem.setStuckDuration(Number(e.target.value))}
+                  onChange={(e) =>
+                    robotSystem.setStuckDuration(Number(e.target.value))
+                  }
                   min="1"
                   max="30"
                   className="mt-2 dark:bg-slate-800/50 border-slate-600 "
@@ -315,10 +304,7 @@ const DiaglogSection: React.FC<{
               >
                 Cancel
               </Button>
-              <Button
-                onClick={() => setEditSettingsOpen(false)}
-                
-              >
+              <Button onClick={() => setEditSettingsOpen(false)}>
                 Save Configuration
               </Button>
             </div>
@@ -334,7 +320,7 @@ const DiaglogSection: React.FC<{
               Schedule Maintenance
             </DialogTitle>
             <DialogDescription className="text-slate-400">
-              Plan maintenance activities for robot {robotFleet.id}
+              Plan maintenance activities for robot {robot?.id}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -348,9 +334,7 @@ const DiaglogSection: React.FC<{
               />
             </div>
             <div>
-              <Label className="text-sm font-semibold ">
-                Maintenance Type
-              </Label>
+              <Label className="text-sm font-semibold ">Maintenance Type</Label>
               <Select>
                 <SelectTrigger className="mt-2 dark:bg-slate-800/50 border-slate-600 ">
                   <SelectValue placeholder="Select maintenance type" />
@@ -365,9 +349,7 @@ const DiaglogSection: React.FC<{
               </Select>
             </div>
             <div>
-              <Label className="text-sm font-semibold ">
-                Additional Notes
-              </Label>
+              <Label className="text-sm font-semibold ">Additional Notes</Label>
               <Textarea
                 placeholder="Enter detailed maintenance notes and requirements..."
                 className="mt-2 dark:bg-slate-800/50 border-slate-600 "
@@ -382,10 +364,7 @@ const DiaglogSection: React.FC<{
               >
                 Cancel
               </Button>
-              <Button
-                onClick={() => setMaintenanceOpen(false)}
-                
-              >
+              <Button onClick={() => setMaintenanceOpen(false)}>
                 Schedule Maintenance
               </Button>
             </div>
@@ -404,9 +383,7 @@ const DiaglogSection: React.FC<{
           {selectedAlert && (
             <div className="space-y-4">
               <div className="dark:bg-slate-800/30 rounded-xl p-4 border dark:border-slate-700">
-                <Label className="text-sm font-semibold ">
-                  Alert Message
-                </Label>
+                <Label className="text-sm font-semibold ">Alert Message</Label>
                 <p className="text-lg font-medium  mt-1">
                   {selectedAlert.message}
                 </p>
@@ -426,19 +403,13 @@ const DiaglogSection: React.FC<{
                   </Badge>
                 </div>
                 <div>
-                  <Label className="text-sm font-semibold ">
-                    Category
-                  </Label>
-                  <p className="mt-2 font-medium ">
-                    {selectedAlert.category}
-                  </p>
+                  <Label className="text-sm font-semibold ">Category</Label>
+                  <p className="mt-2 font-medium ">{selectedAlert.category}</p>
                 </div>
               </div>
 
               <div>
-                <Label className="text-sm font-semibold ">
-                  Timestamp
-                </Label>
+                <Label className="text-sm font-semibold ">Timestamp</Label>
                 <p className="mt-1 text-slate-400">
                   {formatDateTime(selectedAlert.timestamp)}
                 </p>
@@ -456,11 +427,11 @@ const DiaglogSection: React.FC<{
               </div>
 
               <div className="flex justify-end space-x-3 pt-4 border-t dark:border-slate-700">
-                {userHook.userRole === "Admin" && (
+                {user.role === "Admin" && (
                   <Button
                     variant="outline"
                     onClick={() => {
-                     robotSystem.handleMarkAlertResolved(selectedAlert.id);
+                      robotSystem.handleMarkAlertResolved(selectedAlert.id);
                       setAlertDetailsOpen(false);
                     }}
                     className="dark:bg-slate-800/50 border-slate-600 "
@@ -487,6 +458,5 @@ const DiaglogSection: React.FC<{
     </>
   );
 };
-
 
 export default DiaglogSection;

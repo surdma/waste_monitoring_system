@@ -1,0 +1,93 @@
+flowchart TD
+    subgraph "Data Source"
+        IoTInput[/IoT Sensors: Bin Fill Levels, Air Quality, Robot Status/]
+    end
+
+    subgraph "Backend FastAPI"
+        ValidateData[Validate Incoming Data]
+        DataValid{Is Data Valid?}
+        DiscardError[Discard & Log Error: Audit Trail]
+        StoreData[Store Data in Firestore]
+        ProcessIoT[Process Data: Check Thresholds]
+        ThresholdCheck{Threshold Exceeded? e.g., Bin ≥ 80%, Air Quality < Safe, Robot Fault}
+        TriggerAlerts[Trigger Alerts: Overflow, Poor Air Quality]
+        LogDataOnly[Log Data Only]
+        SendWebSocket[Push Real-Time Updates via WebSocket]
+        SendFCM[Send Notifications via FCM]
+    end
+
+    subgraph "Database Firestore"
+        Firestore[Firestore: Store Bin Status, Air Quality, Logs, User Actions]
+    end
+
+    subgraph "Client Web: Next.js / Mobile: React Native"
+        UserLogin[/User Login/Auth/]
+        ValidCreds{Valid Credentials?}
+        ErrorMsg[Show Error Message: Retry Login]
+        SelectInterface[Role-Based Interface: Admin/Staff/Guest]
+        Dashboard[View Dashboard: Stats, Alerts, Trends]
+        RobotMonitor[Admin: Robot Monitoring - Status, Battery]
+        WardMonitor[Staff: Ward Monitoring - Bins, Air Quality, Logs]
+        GuestMonitor[Guest: Guidelines, Complaints]
+        ReceiveUpdates[Receive Real-Time Updates: WebSocket]
+        ReceiveNotifications[Receive Push Notifications: FCM Mobile]
+        UserAction[User Action: Acknowledge Alert, Log Issue, Generate Report]
+        DeliverReport[/View/Download Report: PDF/CSV/]
+    end
+
+    %% End Point
+    LOGOUT[LOGOUT/END]
+
+    %% Main Flows
+    START[START] --> IoTInput
+    START --> UserLogin
+
+    %% IoT to Backend Flow
+    IoTInput -->|API/Webhook| ValidateData
+    ValidateData --> DataValid
+    DataValid -->|No| DiscardError -->|Loop for Retry| IoTInput
+    DataValid -->|Yes| StoreData -->|Save| Firestore
+    StoreData --> ProcessIoT --> ThresholdCheck
+    ThresholdCheck -->|Yes| TriggerAlerts
+    ThresholdCheck -->|No| LogDataOnly
+    LogDataOnly -->|Update DB| Firestore
+    TriggerAlerts --> SendFCM
+    TriggerAlerts --> SendWebSocket
+    SendWebSocket -->|Real-Time Push| ReceiveUpdates
+    SendFCM -->|Push Notification| ReceiveNotifications
+
+    %% User Authentication & Client Flow
+    UserLogin -->|JWT/Auth Request| ValidCreds
+    ValidCreds -->|No| ErrorMsg --> UserLogin
+    ValidCreds -->|Yes| SelectInterface --> Dashboard
+    Dashboard --> RobotMonitor
+    Dashboard --> WardMonitor
+    Dashboard --> GuestMonitor
+    RobotMonitor -->|Fetch Data| Firestore
+    WardMonitor -->|Fetch Data| Firestore
+    GuestMonitor -->|Fetch Data| Firestore
+    ReceiveUpdates --> Dashboard
+    ReceiveNotifications --> Dashboard
+    Dashboard --> UserAction
+    UserAction -->|Send Action to Backend| BackendHandle[Handle Action & Store]
+    BackendHandle -->|Update| Firestore
+    BackendHandle --> GenerateReports[Generate Reports: Audit, WHO Compliance]
+    GenerateReports --> DeliverReport
+    DeliverReport --> LOGOUT
+    BackendHandle --> ContinueMonitor[Continue Monitoring]
+    ContinueMonitor -->|Loop| IoTInput
+
+    %% Styling for Clarity
+    classDef startEnd fill:#e8f5e8,stroke:#4caf50,stroke-width:3px
+    classDef process fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef decision fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef inputOutput fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    classDef error fill:#ffebee,stroke:#d32f2f,stroke-width:2px
+    classDef db fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+
+    class START,LOGOUT startEnd
+    class ValidateData,StoreData,ProcessIoT,TriggerAlerts,LogDataOnly,SendWebSocket,SendFCM,SelectInterface,Dashboard,RobotMonitor,WardMonitor,GuestMonitor,UserAction,BackendHandle,GenerateReports,ContinueMonitor process
+    class DataValid,ValidCreds,ThresholdCheck decision
+    class IoTInput,UserLogin,DeliverReport inputOutput
+    class DiscardError,ErrorMsg error
+    class Firestore db

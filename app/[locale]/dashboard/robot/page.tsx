@@ -1,100 +1,35 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+import { Metric, RobotData, RobotViewPort } from "@/interfaces";
 
 import {
-  ActivityLog,
-  AlertItem,
-  RobotData,
-  RobotViewPort,
-} from "@/interfaces";
-
-import {
-  Battery,
   Bot,
-  Activity,
-  AlertTriangle,
-  Settings,
-  Calendar,
   Eye,
-  CheckCircle,
-  ArrowUpCircle,
-  Filter,
-  Users,
-  LogOut,
-  BarChart3,
-  Trash2,
-  FileText,
-  Clock,
-  MapPin,
-  Wrench,
-  Zap,
   Signal,
-  Cpu,
-  Navigation,
-  ShieldCheck,
-  TrendingUp,
-  AlertCircle,
   PlayCircle,
-  PauseCircle,
-  RefreshCw,
   Camera,
   Map,
-  Home,
   Building2,
-  Thermometer,
-  Wifi,
-  Power,
-  ChevronRight,
-  Search,
-  Bell,
-  Menu,
-  Monitor,
-  Gauge,
-  Route,
-  Target,
-  Compass,
-  Database,
-  Cloud,
-  Download,
-  Upload,
 } from "lucide-react";
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import useRobotSystem from "@/hooks/use-robot-system";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
-import { Progress } from "@/components/ui/progress";
-import useUser from "@/hooks/use-user";
 import { ViewMode } from "@/types";
-import DiaglogSection from "@/components/dialog-section";
 import RobotConfigSideBar from "@/components/robot-config-sideBar";
 import { formatTime } from "@/utils/formatters";
+import PageHeader from "@/components/PageHeader";
+import MetricSection from "@/components/MetricSection";
+import { Switch } from "@/components/ui/switch";
+
+import Webcam from "react-webcam";
+import { useSettingStore } from "@/stores/useSettingStore";
+import { useRobotStore } from "@/stores/useRobotStore";
 
 const viewports: RobotViewPort[] = [
   {
@@ -111,226 +46,113 @@ const viewports: RobotViewPort[] = [
   },
 ];
 
-const quick_metrics = [
-  {
-    id: 0,
-    title: "Battery",
-    icon: Battery,
-    caption: null,
-  },
-  {
-    id: 1,
-    title: "Efficiency",
-    icon: TrendingUp,
-    caption: "+2.3% from yesterday",
-  },
-  {
-    id: 2,
-    title: "Signal",
-    icon: Wifi,
-    caption: "Strong connection",
-  },
-  {
-    id: 3,
-    title: "Distance",
-    icon: Route,
-    caption: "Today's journey",
-  },
-];
-
 export default function RobotPage() {
+
+
   const [viewMode, setViewMode] = useState<ViewMode>("3D");
-  const userHook = useUser();
   const robotSystem = useRobotSystem();
-  const robotFleet = robotSystem.robotFleet;
+  const { robot } = useRobotStore();
 
-  const setRobotDetailsOpen = robotSystem.setRobotDetailsOpen;
+  const { setRobotDetailsOpen } = useSettingStore();
 
- 
+  if(!robot) return <div>Loading.........</div>
+
+
+
+  const quick_metrics: Metric[] = [
+    {
+      id: 0,
+      title: "Battery",
+      value: robot.batteryLevel,
+      status: "Battery Status"
+    },
+    {
+      id: 1,
+      title: "Efficiency",
+      caption: "+2.3% from yesterday",
+      value: robot.efficiency,
+    },
+    {
+      id: 2,
+      title: "Signal",
+      caption: "Strong connection",
+      value: robot.signalStrength,
+    },
+    {
+      id: 3,
+      title: "Distance",
+      caption: "Today's journey",
+      value: robot.totalDistance,
+    },
+  ];
 
   return (
     <section className="flex h-[calc(100vh-4rem)] overflow-hidden mt-12">
-      <main className="flex-1 flex flex-col min-w-0 mr-84">
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="p-6 backdrop-blur-sm"
+      <main className="flex-1 flex flex-col min-w-0 mr-0 sm:mr-84">
+        <PageHeader
+          title={robot.name}
+          assest={{
+            Icon: PlayCircle,
+            PopIcon: Signal,
+            color: "emerald-500",
+          }}
+          caption={`${robot.id} • ${robot.currentTask}`}
+          location={robot.currentWard}
+          timestamp={`Updated ${formatTime(robot.lastUpdate)}`}
         >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div
-                className={`relative w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center`}
-              >
-                <PlayCircle
-                  className={`w-8 h-8 text-emerald-500 animate-pulse
-                  `}
-                />
-                <div className="absolute -top-2 -right-2 w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center border-2 darK:border-slate-900">
-                  <Signal className="w-3 h-3 " />
-                </div>
-              </div>
-
-              <div>
-                <h1 className="text-2xl font-bold ">{robotFleet.name}</h1>
-                <p className="text-slate-400">
-                  {robotFleet.id} • {robotFleet.currentTask}
-                </p>
-                <div className="flex items-center space-x-4 mt-2">
-                  <div className="flex items-center space-x-2 text-sm">
-                    <MapPin className="w-4 h-4 text-slate-400" />
-                    <span className="text-slate-400">
-                      {robotFleet.currentWard}
-                    </span>
-                  </div>
-                  <div className="flex items-center space-x-2 text-sm">
-                    <Clock className="w-4 h-4 text-slate-400" />
-                    <span className="text-slate-400">
-                      Updated {formatTime(robotFleet.lastUpdate)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-3">
-              <Tabs
-                defaultValue={viewports[0].value}
-                onValueChange={(value) => setViewMode(value as ViewMode)}
-              >
-                <TabsList className="flex gap-2">
-                  {viewports.map((port, idx) => (
-                    <TabsTrigger
-                      key={idx}
-                      value={port.value}
-                      className="flex items-center rounded-xl px-4 py-2 data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-500 border-2"
-                    >
-                      <Building2 className="w-4 h-4 mr-2" />
-                      {port.title}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setRobotDetailsOpen(true)}
-                className=""
-              >
-                <Eye className="w-4 h-4 mr-2" />
-                Details
-              </Button>
-            </div>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center  space-x-3 space-y-3 sm:space-y-0">
+            <Tabs
+              defaultValue={viewports[0].value}
+              onValueChange={(value) => setViewMode(value as ViewMode)}
+            >
+              <TabsList className="flex gap-2 ">
+                {viewports.map((port, idx) => (
+                  <TabsTrigger
+                    key={idx}
+                    value={port.value}
+                    className="flex items-center rounded-xl px-4 py-2 data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-500 border-2"
+                  >
+                    <Building2 className="w-4 h-4 mr-2" />
+                    {port.title}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setRobotDetailsOpen(true)}
+              className=""
+            >
+              <Eye className="w-4 h-4 mr-2" />
+              Details
+            </Button>
           </div>
+        </PageHeader>
 
-          <MetricSection robotFleet={robotFleet} />
-        </motion.div>
+        <MetricSection metrics={quick_metrics} />
 
         <div className="flex-1 p-6">
           <AnimatePresence mode="wait">
-            {viewMode === "3D" && <Robot3DView robotFleet={robotFleet} />}
+            {viewMode === "3D" && <Robot3DView robot={robot} />}
 
-            {viewMode === "Camera" && <CameraSection />}
+            {viewMode === "Camera" && (
+              <CameraSection robotSystem={robotSystem} />
+            )}
 
             {viewMode === "Map" && <MapSection />}
           </AnimatePresence>
         </div>
       </main>
-      
-      <RobotConfigSideBar robotSystem={robotSystem} userHook={userHook} />
 
-      <DiaglogSection robotSystem={robotSystem} userHook={userHook} />
+      <RobotConfigSideBar />
     </section>
   );
 }
 
-const MetricSection: React.FC<{ robotFleet: RobotData }> = ({ robotFleet }) => {
-  const getBatteryColor = (level: number, isBg: boolean) => {
-    if (level > 60)
-      return isBg ? "from-emerald-500 to-green-400" : "text-emerald-500";
-    if (level > 30)
-      return isBg ? "from-amber-500 to-yellow-400" : "text-yellow-500";
-    return isBg ? "from-red-500 to-rose-400" : "text-red-500";
-  };
-
-  return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-      {quick_metrics.map((metric, idx) => {
-        const Icon = metric.icon;
-        let metric_value = robotFleet.batteryLevel;
-        let icon_color = null;
-        let bg_color = null;
-        switch (idx) {
-          case 1:
-            metric_value = robotFleet.efficiency;
-            icon_color = "text-purple-500";
-            bg_color = "bg-purple-500/10";
-            break;
-          case 2:
-            metric_value = robotFleet.signalStrength;
-            icon_color = "text-blue-500";
-            bg_color = "bg-blue-500/10";
-            break;
-          case 3:
-            metric_value = robotFleet.totalDistance;
-            icon_color = "text-emerald-500";
-            bg_color = "bg-emerald-500/10";
-            break;
-          default:
-            metric_value = robotFleet.batteryLevel;
-        }
-        return (
-          <Card key={idx} className=" backdrop-blur-sm">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-slate-400 uppercase tracking-wide">
-                    {metric.title}
-                  </p>
-                  <p className="text-2xl font-bold ">
-                    {`${idx !== 0 ? metric_value.toFixed(2) : metric_value}`}
-                    {`${idx === 3 ? "km" : "%"}`}
-                  </p>
-                </div>
-                <div className={`p-2 rounded-lg ${bg_color ? bg_color : ""}`}>
-                  <Icon
-                    className={`w-6 h-6 ${
-                      icon_color
-                        ? icon_color
-                        : getBatteryColor(metric_value, false)
-                    }`}
-                  />
-                </div>
-              </div>
-              {metric.caption ? (
-                <p
-                  className={`text-xs ${
-                    idx == 1 ? "text-emerald-500" : "text-slate-400"
-                  } mt-2`}
-                >
-                  {metric.caption}
-                </p>
-              ) : (
-                <div className="mt-2">
-                  <div className="w-full bg-slate-700 rounded-full h-2">
-                    <div
-                      className={`h-2 rounded-full bg-gradient-to-r ${getBatteryColor(
-                        metric_value,
-                        true
-                      )} transition-all duration-1000`}
-                      style={{ width: `${metric_value}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        );
-      })}
-    </div>
-  );
-};
-
-const CameraSection: React.FC = () => {
+const CameraSection: React.FC<{
+  robotSystem: ReturnType<typeof useRobotSystem>;
+}> = ({ robotSystem }) => {
   return (
     <motion.div
       key="camera"
@@ -340,18 +162,34 @@ const CameraSection: React.FC = () => {
       className="h-full"
     >
       <Card className="h-full  dark:border-slate-700/50 backdrop-blur-sm">
-        <CardHeader>
+        <CardHeader className="flex justify-between items-center">
           <CardTitle className="flex items-center space-x-2">
             <Camera className="w-5 h-5" />
             <span>Live Camera Feed</span>
           </CardTitle>
+
+          <Switch
+            onClick={() => robotSystem.setLiveStream(!robotSystem.liveStream)}
+          >
+            Live Stream
+          </Switch>
         </CardHeader>
+
         <CardContent className="h-full flex justify-center items-center">
-          <div className="text-center">
-            <Camera className="w-12 h-12 mx-auto mb-2 opacity-50" />
-            <p className="text-sm">Camera </p>
-            <p className="text-xs text-slate-600">1920x1080 • 30fps</p>
-          </div>
+          {robotSystem.liveStream ? (
+            <Webcam
+              ref={robotSystem.videoRef}
+              audio={false}
+              mirrored={true}
+              className="w-fit rounded-lg"
+            />
+          ) : (
+            <div className="text-center">
+              <Camera className="w-12 h-12 mx-auto mb-2 opacity-50" />
+              <p className="text-sm">Camera </p>
+              <p className="text-xs text-slate-600">1920x1080 • 30fps</p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </motion.div>
@@ -392,7 +230,7 @@ const MapSection: React.FC = () => {
   );
 };
 
-const Robot3DView: React.FC<{ robotFleet: RobotData }> = ({ robotFleet }) => {
+const Robot3DView: React.FC<{ robot: RobotData }> = ({ robot }) => {
   return (
     <motion.div
       key="3d"
@@ -442,8 +280,8 @@ const Robot3DView: React.FC<{ robotFleet: RobotData }> = ({ robotFleet }) => {
                     }}
                     className="absolute w-6 h-6 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center shadow-lg"
                     style={{
-                      left: robotFleet.position.x,
-                      top: robotFleet.position.y,
+                      left: robot.position.x,
+                      top: robot.position.y,
                     }}
                   >
                     <Bot className="w-3 h-3 " />

@@ -36,10 +36,13 @@ export default async function RootLayout({
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
+
+    const fonts = `${roboto.variable} ${poppins.variable} ${inter.variable} ${FoundersGrotesk.variable} antialiased`;
+
   return (
     <html lang={locale}>
       <body
-        className={`${roboto.variable} ${poppins.variable} ${inter.variable} ${FoundersGrotesk.variable} antialiased`}
+        className={fonts}
       >
         <NextIntlClientProvider>
           <QueryProvider>{children}</QueryProvider>

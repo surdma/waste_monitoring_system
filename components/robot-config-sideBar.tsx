@@ -8,7 +8,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 
-
 import {
   Activity,
   AlertTriangle,
@@ -24,12 +23,11 @@ import {
 import { motion } from "motion/react";
 import useRobotSystem from "@/hooks/use-robot-system";
 
-
-
-import useUser from "@/hooks/use-user";
 import { getPriorityConfig } from "@/utils/configs";
 import { formatTime, formatDateTime } from "@/utils/formatters";
-
+import { useUserStore } from "@/stores/userStore";
+import { useSettingStore } from "@/stores/useSettingStore";
+import { useRobotStore } from "@/stores/useRobotStore";
 
 const rightSideBar = [
   {
@@ -49,18 +47,28 @@ const rightSideBar = [
   },
 ];
 
+const RobotConfigSideBar: React.FC = () => {
+  const robotSystem = useRobotSystem();
 
-const RobotConfigSideBar: React.FC<{
-  userHook: ReturnType<typeof useUser>;
-  robotSystem: ReturnType<typeof useRobotSystem>;
-}> = ({ userHook, robotSystem }) => {
+   const { robot } = useRobotStore();
+  
 
-  const robotFleet = robotSystem.robotFleet;
+  const { user } = useUserStore();
+  const { isMobileMenuOpen, setMobileMenu,setEditSettingsOpen, setMaintenanceOpen } =
+    useSettingStore();
+
+
   return (
     <motion.aside
-      initial={{ x: 20, opacity: 0 }}
+      initial={{ x: 50, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
-      className="fixed right-0 w-84 h-full backdrop-blur-xl border-l border-slate-800/50 flex flex-col"
+      translate="yes"
+      transition={{
+        duration: 0.5,
+      }}
+      className={`${
+        isMobileMenuOpen ? "flex z-50" : "hidden"
+      } sm:flex flex-col  fixed right-0 w-84 h-full backdrop-blur-xl border-l border-slate-800/50`}
     >
       <Tabs
         defaultValue={rightSideBar[0].value}
@@ -163,20 +171,20 @@ const RobotConfigSideBar: React.FC<{
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-400">Temperature</span>
                   <span className="">
-                    {robotFleet.temperature.toFixed(2)}°C
+                    {robot?.temperature.toFixed(2)}°C
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-400">Uptime</span>
                   <span className="">
-                    {robotFleet.workingHours.toFixed(1)}h
+                    {robot?.workingHours.toFixed(1)}h
                   </span>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          {userHook.userRole === "Admin" && (
+          {user.role === "Admin" && (
             <Card className="dark:dark:bg-slate-800/30 dark:border-slate-700/50">
               <CardHeader>
                 <CardTitle className="text-sm ">Admin Actions</CardTitle>
@@ -185,7 +193,7 @@ const RobotConfigSideBar: React.FC<{
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => robotSystem.setEditSettingsOpen(true)}
+                  onClick={() => setEditSettingsOpen(true)}
                   className="w-full border-slate-600  hover:bg-slate-700/50 justify-start"
                 >
                   <Settings className="w-4 h-4 mr-2" />
@@ -195,7 +203,7 @@ const RobotConfigSideBar: React.FC<{
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => robotSystem.setMaintenanceOpen(true)}
+                  onClick={() => setMaintenanceOpen(true)}
                   className="w-full border-slate-600  hover:bg-slate-700/50 justify-start"
                 >
                   <Wrench className="w-4 h-4 mr-2" />
@@ -282,6 +290,12 @@ const RobotConfigSideBar: React.FC<{
           </ScrollArea>
         </TabsContent>
       </Tabs>
+
+      <Button onClick={() => {
+        setMobileMenu(false)
+      }}>
+        Close
+      </Button>
     </motion.aside>
   );
 };

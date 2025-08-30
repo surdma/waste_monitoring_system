@@ -21,3 +21,15 @@ export type BinStatus =
   | "High"
   | "Critical"
   | "Overflow";
+export type CollectionPriority =
+  | "Low"
+  | "Medium"
+  | "High"
+  | "Critical"
+  | "Emergency";
+export type DisinfectantStatus = "Full" | "Good" | "Low" | "Critical" | "Empty";
+export type DisinfectantConcentration =
+  | "High"
+  | "Adequate"
+  | "Low"
+  | "Depleted";

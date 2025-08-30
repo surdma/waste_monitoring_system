@@ -15,7 +15,7 @@ export default function Home() {
 
   return (
     <section className="relative flex max-w-full min-h-screen overflow-hidden no-scrollbar">
-      <Image src={WasteImage} alt="bg-image" className="absolute w-full hidden md:flex" />
+      <Image src={WasteImage} loading="lazy" alt="bg-image" className="absolute w-full hidden md:flex" />
 
       <div className="flex flex-col sm:flex-row w-full h-full sm:absolute">
         <div className="flex overflow-hidden max-h-screen z-10 w-full h-full justify-center items-center mt-12 sm:mt-0">

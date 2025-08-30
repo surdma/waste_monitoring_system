@@ -29,7 +29,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Progress } from "@radix-ui/react-progress";
+
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   initialWardAlerts,
@@ -44,6 +44,7 @@ import {
 import { formatTime, formatDateTime } from "@/utils/formatters";
 import useWardRealTimeData from "@/hooks/useWardRealTimeData";
 import { WardMonitoringProps, WasteBinData, WardAlert } from "@/interfaces";
+import { Progress } from "@/components/ui/progress";
 
 export default function WardMonitoring({
   userRole,

@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { ScrollArea } from "./ui/scroll-area";
-import { ActivityLog } from "@/interfaces";
+import { ActivityLog, AlertItem } from "@/interfaces";
 import { getPriorityConfig } from "@/utils/configs";
 import { formatDateTime } from "@/utils/formatters";
 
@@ -41,17 +41,8 @@ const MONTHS_LONG = [
   "December",
 ] as const;
 
-type AlertPriority = "Critical" | "High" | "Medium" | "Low";
 
-interface AlertItem {
-  id: string;
-  message: string;
-  priority: AlertPriority;
-  timestamp: Date;
-  resolved: boolean;
-  category: string;
-  autoResolve?: boolean;
-}
+
 
 export function NotificationSheet() {
   const [alerts, setAlerts] = useState<AlertItem[]>([
@@ -125,7 +116,7 @@ export function NotificationSheet() {
           </Select>
         </SheetHeader>
 
-        <div className="flex flex-col overflow-y-scroll scrollbar-hide">
+        <div className="flex flex-col mx-2 overflow-y-scroll scrollbar-hide">
           <NotificationCard />
           <NotificationCard />
           <NotificationCard />
@@ -191,7 +182,7 @@ const notification_logs: ActivityLog[] = [
 
 const NotificationCard = () => {
   return (
-    <div className="p-5 mb-4  border border-gray-100 rounded-lg bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
+    <div className="p-5 mb-4 border border-gray-100 rounded-lg bg-gray-50 dark:bg-gray-800 dark:border-gray-700">
 
       <time className="text-lg font-semibold my-2 ">
         January 13th, 2022
