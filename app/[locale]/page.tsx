@@ -32,19 +32,19 @@ export default function Home() {
 
           <Card className="z-10 h-fit w-fit bg-[#0d1c13cb] text-white border-0 p-8 mt-8 sm:mt-0 sm:m-8 font-FoundersGrotesk rounded-none sm:rounded-2xl">
             <CardContent className="flex flex-col gap-2.5 p-2.5 leading-tight tracking-tight">
-              <h2 className="text-[clamp(3rem,10vw,6rem)] font-bold  ">
-                {t("introText2_title")}
+              <h2 className="text-[clamp(3rem,10vw,7rem)] font-bold  ">
+                {t("intro_title_1")}
               </h2>
               <p className="text-xl font-medium font-roboto">
-                {t("introText2_subtitle")}
+                {t("intro_subtitle_1")}
               </p>
             </CardContent>
             <CardAction className="font-semibold font-roboto flex space-x-3">
-              <Button className="border border-white hover:bg-black text-[1rem] px-12 py-6">
+              <Button variant={"ghost"} className="border border-white hover:bg-black text-[1rem] px-12 py-6">
                 <Eye />
                 <span>Enter Guest Mode</span>
               </Button>
-               <Button className="bg-blue-500 text-[1rem] px-12 py-6">
+               <Button variant={"default"}  className=" text-[1rem] px-12 py-6">
                 <Headset />
                 <span>Contact Support</span>
               </Button>

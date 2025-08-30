@@ -23,10 +23,10 @@ const AuthSection = () => {
       <Tabs defaultValue="sign-in">
         <TabsList>
           <TabsTrigger value="sign-in" className="cursor-pointer">
-            {translate("signin")}
+            {translate("sign_in")}
           </TabsTrigger>
           <TabsTrigger value="sign-up" className="cursor-pointer">
-            {translate("signup")}
+            {translate("sign_up")}
           </TabsTrigger>
         </TabsList>
         <TabsContent value="sign-in" className="w-full max-w-sm">
@@ -49,7 +49,7 @@ const LoginSection: React.FC<AuthProps> = ({ translate }) => {
     <Card>
       <CardHeader>
         <CardTitle className="text-center text-2xl">
-          {translate("welcome_back")}
+          {translate("signin_welcome_title")}
         </CardTitle>
         <CardDescription>
           {translate("signin_card_description")}
@@ -83,14 +83,14 @@ const LoginSection: React.FC<AuthProps> = ({ translate }) => {
               className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
               title=""
             >
-              {translate("signin_link_forgot_password")}
+              {translate("signin_forgot_password")}
             </Link>
           </div>
         </form>
       </CardContent>
       <CardFooter className="flex-col gap-2">
         <Button type="submit" className="w-full">
-          {translate("signin")}
+          {translate("sign_in")}
         </Button>
         <Button
           variant="outline"
@@ -99,7 +99,7 @@ const LoginSection: React.FC<AuthProps> = ({ translate }) => {
             window.location.href = "dashboard";
           }}
         >
-          {translate("signin_button_google")}
+          {translate("signin_google")}
         </Button>
       </CardFooter>
     </Card>
@@ -120,11 +120,11 @@ const RegisterSection: React.FC<AuthProps> = ({ translate }) => {
       <CardContent>
         <form className="flex flex-col gap-6" method="post">
           <div className="grid gap-2">
-            <Label htmlFor="full_name">{translate("label_fullname")}</Label>
+            <Label htmlFor="full_name">{translate("label_full_name")}</Label>
             <Input
               id="full_name"
               type="text"
-              placeholder={translate("signup_placeholder_fullname")}
+              placeholder={translate("placeholder_full_name")}
               required
             />
           </div>
@@ -161,7 +161,7 @@ const RegisterSection: React.FC<AuthProps> = ({ translate }) => {
       </CardContent>
       <CardFooter className="flex-col gap-2 ">
         <Button type="submit" className="w-full">
-          {translate("signup_button_register")}
+          {translate("signup_register_button")}
         </Button>
         <Button
           variant="outline"
@@ -170,7 +170,7 @@ const RegisterSection: React.FC<AuthProps> = ({ translate }) => {
             window.location.href = "dashboard";
           }}
         >
-          {translate("signup_button_google")}
+          {translate("signup_google_button")}
         </Button>
       </CardFooter>
     </Card>
