@@ -39,7 +39,7 @@ const DiaglogSection: React.FC = () => {
 
   const robotSystem = useRobotSystem();
 
-   const { robot } = useRobotStore();
+  const { robot, updateRobot } = useRobotStore();
 
   const {
     editSettingsOpen,
@@ -54,17 +54,17 @@ const DiaglogSection: React.FC = () => {
 
   const alertDetailsOpen = robotSystem.alertDetailsOpen;
   const selectedAlert = robotSystem.selectedAlert;
-  const selectedWards = robotSystem.selectedWards;
+  const wards = robotSystem.wards;
   const activityLogs = robotSystem.activityLogs;
 
   //
 
   const setAlertDetailsOpen = robotSystem.setAlertDetailsOpen;
-  const setSelectedWards = robotSystem.setSelectedWards;
+  const setWards = robotSystem.setWards;
 
   //
-  if(!robot) return null;
-  
+  if (!robot) return null;
+
   const statusConfig = getStatusConfig(robot.status);
   const StatusIcon = statusConfig.icon;
 
@@ -143,9 +143,7 @@ const DiaglogSection: React.FC = () => {
                 <div className="mt-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">Signal Strength</span>
-                    <span className="font-bold ">
-                      {robot?.signalStrength}%
-                    </span>
+                    <span className="font-bold ">{robot?.signalStrength}%</span>
                   </div>
                   <Progress value={robot?.signalStrength} className="h-3" />
                   <div className="flex flex-col gap-4 text-sm">
@@ -180,7 +178,9 @@ const DiaglogSection: React.FC = () => {
                         <span className="text-slate-400 min-w-20">
                           {formatTime(log.timestamp)}
                         </span>
-                        <span className="font-medium text-sm">{log.activity}</span>
+                        <span className="font-medium text-sm">
+                          {log.activity}
+                        </span>
                         <Badge
                           variant="secondary"
                           className="ml-auto text-xs dark:bg-slate-700 "
@@ -227,35 +227,26 @@ const DiaglogSection: React.FC = () => {
             <div className="dark:bg-slate-800/30 rounded-xl p-4 border dark:border-slate-700">
               <Label className="text-lg font-semibold ">Ward Assignments</Label>
               <div className="mt-3 grid grid-cols-2 gap-3">
-                {[
-                  "Ward A",
-                  "Ward B",
-                  "Ward C",
-                  "ICU",
-                  "Emergency",
-                  "Surgery",
-                ].map((ward) => (
+                {wards.map((ward) => (
                   <div
-                    key={ward}
+                    key={ward.id}
                     className="flex items-center space-x-3 dark:bg-slate-800/50 rounded-lg p-3 border dark:border-slate-700"
                   >
                     <input
                       type="checkbox"
-                      id={ward}
-                      checked={selectedWards.includes(ward)}
+                      id={ward.id}
+                      checked={wards.includes(ward)}
                       onChange={(e) => {
                         if (e.target.checked) {
-                          setSelectedWards([...selectedWards, ward]);
+                          setWards([...wards, ward]);
                         } else {
-                          setSelectedWards(
-                            selectedWards.filter((w) => w !== ward)
-                          );
+                          setWards(wards.filter((w) => w !== ward));
                         }
                       }}
                       className="rounded border-slate-500"
                     />
-                    <Label htmlFor={ward} className="text-sm font-medium ">
-                      {ward}
+                    <Label htmlFor={ward.id} className="text-sm font-medium ">
+                      {ward.name}
                     </Label>
                   </div>
                 ))}
@@ -269,10 +260,10 @@ const DiaglogSection: React.FC = () => {
                 </Label>
                 <Input
                   type="number"
-                  value={robotSystem.batteryThreshold}
-                  onChange={(e) =>
-                    robotSystem.setBatteryThreshold(Number(e.target.value))
-                  }
+                  value={robot.batteryThreshold}
+                  onChange={(e) => {
+                    updateRobot({batteryThreshold:  Number(e.target.value)})
+                  }}
                   min="10"
                   max="50"
                   className="mt-2 dark:bg-slate-800/50 border-slate-600 "

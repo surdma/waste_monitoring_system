@@ -49,7 +49,11 @@ export const getTranslation = (
     console.warn("Invalid or empty input value passed to getTranslation");
     return "";
   }
+
+  if(inputValue.includes("%")) return inputValue;
+  
   const key = normalizeTranslationKey(inputValue);
+  
   const translated = translate(key);
   if (!translated || translated.startsWith("Dashboard.")) {
     // console.warn(

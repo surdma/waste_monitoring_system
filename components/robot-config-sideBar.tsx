@@ -18,6 +18,7 @@ import {
   Home,
   ChevronRight,
   Target,
+  BellDot,
 } from "lucide-react";
 
 import { motion } from "motion/react";
@@ -38,7 +39,7 @@ const rightSideBar = [
   {
     title: "Alerts",
     value: "alerts",
-    icon: AlertTriangle,
+    icon: BellDot,
   },
   {
     title: "Logs",
@@ -68,20 +69,20 @@ const RobotConfigSideBar: React.FC = () => {
       }}
       className={`${
         isMobileMenuOpen ? "flex z-50" : "hidden"
-      } sm:flex flex-col  fixed right-0 w-84 h-full backdrop-blur-xl border-l border-slate-800/50`}
+      } sm:flex flex-col  fixed right-0 w-84 h-full backdrop-blur-xl border-l border-slate-800/50 mt-16`}
     >
       <Tabs
         defaultValue={rightSideBar[0].value}
         className="flex-1 flex flex-col"
       >
-        <TabsList className="flex gap-1">
+        <TabsList className="flex gap-2 w-full mx-1 mt-4">
           {rightSideBar.map((item, index) => {
             const ActionIcon = item.icon;
             return (
               <TabsTrigger
                 key={index}
                 value={item.value}
-                className="flex items-center rounded-xl px-4 py-2 data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-500 border-2"
+                className="flex items-center rounded-xl  data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-500 border-2"
               >
                 <ActionIcon className="w-4 h-4 mr-1" />
                 {item.title}
@@ -90,7 +91,7 @@ const RobotConfigSideBar: React.FC = () => {
           })}
         </TabsList>
 
-        <TabsContent value="controls" className="flex-1 p-4 space-y-4">
+        <TabsContent value="controls" className="flex-1 p-4 space-y-4 overflow-y-scroll scrollbar-hide">
           {/* Robot Controls */}
           <Card className="dark:dark:dark:bg-slate-800/30 dark:border-slate-700/50">
             <CardHeader>
@@ -220,8 +221,8 @@ const RobotConfigSideBar: React.FC = () => {
         </TabsContent>
 
         <TabsContent value="alerts" className="flex-1 p-4">
-          <ScrollArea className="h-full">
-            <div className="space-y-3">
+          <ScrollArea className="h-full overflow-y-scroll scrollbar-hide">
+            <div className="space-y-3 ">
               {robotSystem.alerts
                 .filter((a) => !a.resolved)
                 .map((alert) => {
@@ -259,8 +260,8 @@ const RobotConfigSideBar: React.FC = () => {
         </TabsContent>
 
         <TabsContent value="logs" className="flex-1 p-4">
-          <ScrollArea className="h-full">
-            <div className="space-y-2">
+          <ScrollArea className="h-full overflow-y-scroll scrollbar-hide">
+            <div className="space-y-2 ">
               {robotSystem.activityLogs.slice(0, 15).map((log) => {
                 const config = getPriorityConfig(log.priority);
                 return (
@@ -291,7 +292,7 @@ const RobotConfigSideBar: React.FC = () => {
         </TabsContent>
       </Tabs>
 
-      <Button onClick={() => {
+      <Button className="sm:hidden" onClick={() => {
         setMobileMenu(false)
       }}>
         Close

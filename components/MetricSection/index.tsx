@@ -38,9 +38,7 @@ const MetricSection: React.FC<{ metrics: Metric[] }> = ({ metrics }) => {
                   <p className="text-xs text-slate-400 uppercase tracking-wide">
                     {getTranslation(metric.title, translate)}
                   </p>
-                  <p className="text-2xl font-bold ">
-                    {getTranslation(metric_value, translate)}
-                  </p>
+                  <p className="text-2xl font-bold ">{metric_value}</p>
                 </div>
 
                 {metric.caption ? (

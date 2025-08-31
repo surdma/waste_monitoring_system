@@ -13,14 +13,14 @@ import { navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { NotificationSheet } from "./notification-sheet";
 import { toast } from "sonner";
 
 import { Separator } from "@radix-ui/react-separator";
 import { motion } from "motion/react";
-import { SidebarTrigger } from "./ui/sidebar";
+import { SidebarTrigger, useSidebar } from "./ui/sidebar";
 import {
   Select,
   SelectContent,
@@ -31,6 +31,7 @@ import {
 import { useSettingStore } from "@/stores/useSettingStore";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useRobotStore } from "@/stores/useRobotStore";
+import { getTranslation } from "@/utils/formatters";
 
 const locales = [
   { code: "en", name: "English" },
@@ -46,6 +47,7 @@ export default function Navbar() {
   const isDark = theme == "dark";
 
   const { robot } = useRobotStore();
+  const translate = useTranslations("Dashboard");
 
   const router = useRouter();
   const pathname = usePathname();
@@ -57,21 +59,26 @@ export default function Navbar() {
   const currentLocale = useLocale();
 
   const handleLocaleChange = (newLocale: string) => {
-    
     if (currentLocale === newLocale) return;
     startTransition(() => {
       router.push(pathname, { locale: newLocale });
     });
   };
 
+  const context = useSidebar();
+
   return (
     <motion.header
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="fixed top-0 h-16 backdrop-blur-xl border-b flex items-center justify-between px-6 w-full z-50 sm:pr-[18rem]"
+      className={`fixed top-0 h-16 backdrop-blur-xl border-b flex items-center justify-between px-6 w-full z-50 ${
+        context.open ? "sm:pr-[18rem]" : "sm:pr-6"
+      } `}
     >
       <div className="flex items-center space-x-4">
-        <SidebarTrigger size={"icon"} />
+        <div>
+          <SidebarTrigger size={"icon"} />
+        </div>
         <div className="flex items-center space-x-3">
           <div className="hidden sm:flex w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg items-center justify-center">
             <Bot className="w-5 h-5 text-white" />
@@ -79,18 +86,21 @@ export default function Navbar() {
           <div>
             <h1 className="text-lg font-semibold">HWAMS</h1>
             <p className="text-xs text-slate-400">
-              Autonomous Waste Activities Monitoring System
+              {getTranslation(
+                "Autonomous Waste Activities Monitoring System",
+                translate
+              )}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center space-x-4">
+      <div className="flex flex-1 justify-end items-center space-x-4">
         {/* Global Stats */}
         <div className="hidden sm:flex items-center space-x-6 text-sm">
           <div className="flex items-center space-x-2">
             <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-            <span className="">Active</span>
+            <span className="">{getTranslation(robot?.status, translate)}</span>
           </div>
 
           {robot && (
@@ -98,12 +108,15 @@ export default function Navbar() {
               <div className="flex items-center space-x-2">
                 <TrendingUp className="w-4 h-4 text-emerald-500" />
                 <span className="">
-                  {robot.efficiency.toFixed(2)}% Efficiency
+                  {robot.efficiency.toFixed(2)}%{" "}
+                  {getTranslation("Efficiency", translate)}
                 </span>
               </div>
               <div className="flex items-center space-x-2">
                 <AlertTriangle className="w-4 h-4 text-amber-500" />
-                <span className="">{robot.alertsActive} Alerts</span>
+                <span className="">
+                  {robot.alertsActive} {getTranslation("Alerts", translate)}
+                </span>
               </div>
             </>
           )}
@@ -139,7 +152,7 @@ export default function Navbar() {
                       id={item.code}
                       className="flex items-center gap-3"
                     >
-                      {item.name}
+                      {getTranslation(item.name, translate)}
                     </SelectItem>
                   );
                 })}

@@ -4,7 +4,8 @@
     "name": "MediBot Alpha",
     "status": "Active",
     "batteryLevel": 87,
-    "currentTask": "Waste Collection - Ward A",
+    "batteryThreshold": 32,
+    "currentTask": "Waste Collection in Ward A",
     "lastUpdate": "2025-08-26T19:18:00.000Z",
     "currentWard": "Ward A",
     "efficiency": 41.2,
@@ -20,7 +21,19 @@
     "workingHours": 18.5,
     "collectionsToday": 0,
     "energySaved": 0,
-    "alertsActive": 0
+    "alertsActive": 0,
+    "fillRate": {
+      "current": 20,
+      "previous": 50
+    },
+    "alertFrequency": {
+      "current": 20,
+      "previous": 50
+    },
+    "airQualityTrend": {
+      "current": 20,
+      "previous": 50
+    }
   },
   "overview_metrics": [
     {
@@ -152,82 +165,55 @@
     {
       "id": "WARD-A",
       "name": "Ward A - General Medicine",
-      "floor": 1,
-      "capacity": 30,
-      "currentOccupancy": 24,
-      "binCount": 4,
-      "lastInspection": "2025-08-26T18:18:00.000Z"
+      "lastInspection": "2025-08-16T18:18:00.000Z",
+      "binId": "BIN-A1",
+      "collectionPriority": "Medium",
+      "priorityScore": 55,
+      "location": "Ward B",
+      "fillLevel": 65,
+      "lastDrop": "2025-08-26T18:18:00.000Z",
+      "status": "Medium",
+      "collectionsToday": 2,
+      "estimatedFullTime": "2025-08-26T14:18:00.000Z",
+      "temperature": 0,
+      "weight": 0,
+      "lastMaintenance": "2025-08-26T13:18:00.000Z"
     },
     {
       "id": "WARD-B",
       "name": "Ward B - Surgery",
-      "floor": 2,
-      "capacity": 25,
-      "currentOccupancy": 18,
-      "binCount": 3,
-      "lastInspection": "2025-08-26T17:18:00.000Z"
-    },
-    {
-      "id": "ICU",
-      "name": "ICU - Intensive Care",
-      "floor": 3,
-      "capacity": 12,
-      "currentOccupancy": 10,
-      "binCount": 2,
-      "lastInspection": "2025-08-26T18:48:00.000Z"
-    },
-    {
-      "id": "EMERGENCY",
-      "name": "Emergency Department",
-      "floor": 1,
-      "capacity": 40,
-      "currentOccupancy": 32,
-      "binCount": 6,
-      "lastInspection": "2025-08-26T19:03:00.000Z"
-    }
-  ],
-  "initialWasteBins": [
-    {
-      "id": "BIN-A1",
-      "wardId": "WARD-A",
-      "location": "Room 101",
-      "fillLevel": 75,
-      "capacity": 50,
-      "lastEmptied": "2025-08-26T15:18:00.000Z",
-      "lastDrop": "2025-08-26T18:48:00.000Z",
-      "status": "High",
-      "temperature": 22,
-      "weight": 12.5,
-      "segregationType": "General Waste",
-      "collectionsToday": 2
-    },
-    {
-      "id": "BIN-A2",
-      "wardId": "WARD-A",
-      "location": "Nurse Station",
+      "binId": "BIN-B1",
+      "collectionPriority": "Low",
+      "priorityScore": 35,
+      "location": "Ward B",
       "fillLevel": 45,
-      "capacity": 40,
-      "lastEmptied": "2025-08-26T17:18:00.000Z",
+      "status": "Low",
+      "collectionsToday": 1,
+      "temperature": 0,
+      "weight": 0,
+      "lastMaintenance": "2025-08-26T13:18:00.000Z",
+      "estimatedFullTime": "2025-08-26T14:18:00.000Z",
+      "lastEmptied": "2025-08-26T12:18:00.000Z",
       "lastDrop": "2025-08-26T18:18:00.000Z",
-      "status": "Medium",
-      "temperature": 21,
-      "weight": 8.2,
-      "segregationType": "Medical Waste",
-      "collectionsToday": 1
+      "lastInspection": "2025-08-16T18:18:00.000Z"
     },
     {
-      "id": "BIN-A3",
-      "wardId": "WARD-A",
-      "location": "Room 105",
-      "fillLevel": 25,
-      "capacity": 50,
-      "lastEmptied": "2025-08-26T16:18:00.000Z",
-      "lastDrop": "2025-08-26T17:48:00.000Z",
-      "status": "Low",
-      "temperature": 20,
-      "weight": 5.1,
-      "segregationType": "Recyclables",
-      "collectionsToday": 1
+      "id": "WARD-C",
+      "name": "Ward C - Intensive Care",
+      "binId": "BIN-C1",
+      "collectionPriority": "High",
+      "priorityScore": 78,
+      "location": "Ward A",
+      "fillLevel": 78,
+      "status": "Medium",
+      "collectionsToday": 3,
+      "temperature": 0,
+      "weight": 0,
+      "lastMaintenance": "2025-08-26T13:18:00.000Z",
+      "estimatedFullTime": "2025-08-26T14:18:00.000Z",
+      "lastEmptied": "2025-08-26T12:18:00.000Z",
+      "lastDrop": "2025-08-26T18:18:00.000Z",
+      "lastInspection": "2025-08-16T18:18:00.000Z"
     }
   ],
   "initialAirQuality": [

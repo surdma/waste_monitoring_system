@@ -261,6 +261,10 @@ export const getStatusColor = (status: string) => {
       return "orange-500";
     case "hazardous":
       return "red-500";
+    case "Depleted":
+      return "teal-500";
+    case "adequate":
+      return "blue-500";
     default:
       return "slate-500";
   }
@@ -342,3 +346,4 @@ export const calculateCollectionPriority = (
   const priority = getPriorityLevel(score);
   return { score, priority };
 };
+

@@ -4,21 +4,23 @@ import {
   initialDisinfectantSystems,
   initialWardActivityLogs,
   initialWardAlerts,
-  initialWasteBins,
+  initialWards,
+  
 } from "@/constants/data";
 import {
-  WasteBinData,
+  
   AirQualityData,
   ActivityLogEntry,
   WardAlert,
   DisinfectantConcentrationData,
   DisinfectantSystem,
+  WardData,
 } from "@/interfaces";
 import { useState } from "react";
 
 
 const useWardRealTimeData = () => {
-  const [wasteBins, setWasteBins] = useState<WasteBinData[]>(initialWasteBins);
+  const [wards, setWards] = useState<WardData[]>(initialWards);
   const [airQuality, setAirQuality] =
     useState<AirQualityData[]>(initialAirQuality);
   const [disinfectantSystems, setDisinfectantSystems] = useState<
@@ -33,8 +35,8 @@ const useWardRealTimeData = () => {
   const [wardAlerts, setWardAlerts] = useState<WardAlert[]>(initialWardAlerts);
 
   return {
-    wasteBins,
-    setWasteBins,
+    wards,
+    setWards,
     airQuality,
     setAirQuality,
     disinfectantSystems,

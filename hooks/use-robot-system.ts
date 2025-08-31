@@ -2,8 +2,9 @@ import {
   initialRobotActivityLogs,
   initialRobotAlerts,
   initialRobotFleet,
+  initialWards,
 } from "@/constants/data";
-import { ActivityLog, AlertItem, Metric, RobotData } from "@/interfaces";
+import { ActivityLog, AlertItem, Metric, RobotData, WardData } from "@/interfaces";
 import { useRobotStore } from "@/stores/useRobotStore";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
@@ -42,8 +43,7 @@ const useRobotSystem = () => {
   const [alerts, setAlerts] = useState<AlertItem[]>(initialRobotAlerts);
 
   // Form states
-  const [selectedWards, setSelectedWards] = useState(["Ward A", "Ward B"]);
-  const [batteryThreshold, setBatteryThreshold] = useState(20);
+  const [wards, setWards] = useState<WardData[]>(initialWards);
   const [stuckDuration, setStuckDuration] = useState(5);
 
   // Real-time simulation
@@ -181,6 +181,7 @@ const useRobotSystem = () => {
   };
 
   return {
+    
     robotFleet,
     setRobotFleet,
     alertDetailsOpen,
@@ -191,10 +192,8 @@ const useRobotSystem = () => {
     setActivityLogs,
     alerts,
     setAlerts,
-    selectedWards,
-    setSelectedWards,
-    batteryThreshold,
-    setBatteryThreshold,
+    wards,
+    setWards,
     stuckDuration,
     setStuckDuration,
     liveStream,

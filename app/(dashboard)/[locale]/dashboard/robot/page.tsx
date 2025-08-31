@@ -64,7 +64,7 @@ export default function RobotPage() {
       id: 0,
       title: "Battery",
       value: robot.batteryLevel,
-      status: "Battery Status"
+      status: "Status"
     },
     {
       id: 1,
@@ -87,8 +87,7 @@ export default function RobotPage() {
   ];
 
   return (
-    <section className="flex h-[calc(100vh-4rem)] overflow-hidden mt-12">
-      <main className="flex-1 flex flex-col min-w-0 mr-0 sm:mr-84">
+     <main className="flex-1 h-[calc(100vh-4rem)] flex flex-col min-w-0">
         <PageHeader
           title={robot.name}
           assest={{
@@ -145,8 +144,6 @@ export default function RobotPage() {
         </div>
       </main>
 
-      <RobotConfigSideBar />
-    </section>
   );
 }
 

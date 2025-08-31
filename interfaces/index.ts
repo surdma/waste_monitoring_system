@@ -2,11 +2,17 @@
 import { RobotStatus, AlertPriority, ViewMode, AirQualityStatus, BinStatus, UserRole, DisinfectantConcentration, CollectionPriority, DisinfectantStatus } from "@/types";
 
 
+interface Trend {
+  current: number;
+  previous: number;
+}
+
 export interface RobotData {
   id: string;
   name: string;
   status: RobotStatus;
   batteryLevel: number;
+  batteryThreshold: number;
   currentTask: string;
   lastUpdate: Date;
   currentWard: string;
@@ -20,6 +26,9 @@ export interface RobotData {
   collectionsToday: number;
   energySaved: number;
   alertsActive: number;
+  fillRate: Trend;
+  alertFrequency: Trend;
+  airQualityTrend: Trend;
 }
 
 export interface ActivityLog {
@@ -44,34 +53,19 @@ export interface AlertItem {
   autoResolve?: boolean;
 }
 
-export interface HospitalStats {
-  totalRobots: number;
-  activeRobots: number;
-  collectionsToday: number;
-  efficiency: number;
-  uptime: number;
-  totalDistance: number;
-  energySaved: number;
-  alertsActive: number;
-}
 
 // Ward Monitoring Types
+
 export interface WardData {
   id: string;
   name: string;
-  floor: number;
-  capacity: number;
-  currentOccupancy: number;
-  binCount: number;
   lastInspection: Date;
-}
-
-export interface WasteBinData {
-  id: string;
-  wardId: string;
+  binId: string;
+  collectionPriority: CollectionPriority;
+  priorityScore: number; // 0-100 score based on fill level + air quality
   location: string;
-  fillLevel: number;
-  capacity: number;
+  fillLevel: number; // 0-100%
+  capacity: number; // liters
   lastEmptied: Date;
   lastDrop: Date;
   status: BinStatus;
@@ -79,6 +73,8 @@ export interface WasteBinData {
   weight: number;
   segregationType: string;
   collectionsToday: number;
+  estimatedFullTime?: Date;
+  lastMaintenance: Date;
 }
 
 export interface AirQualityData {
@@ -166,32 +162,6 @@ export interface Metric {
 
 
 
-export interface WardData {
-  id: string;
-  name: string;
-  floor: number;
-  capacity: number;
-  currentOccupancy: number;
-  lastInspection: Date;
-  binId: string;
-  collectionPriority: CollectionPriority;
-  priorityScore: number; // 0-100 score based on fill level + air quality
-}
-
-export interface WasteBinData {
-  id: string;
-  wardId: string;
-  location: string;
-  fillLevel: number; // 0-100%
-  capacity: number; // liters
-  lastEmptied: Date;
-  lastDrop: Date;
-  status: BinStatus;
-  collectionsToday: number;
-  priorityScore: number;
-  collectionPriority: CollectionPriority;
-  estimatedFullTime?: Date;
-}
 
 //  Gas pollutant concentration
 export interface AirQualityData {

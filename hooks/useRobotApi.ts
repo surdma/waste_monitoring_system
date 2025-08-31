@@ -111,7 +111,7 @@ const useRobotSystem = () => {
     return () => clearInterval(interval);
   }, [robot]);
 
-  return {};
+  return {robot, updateRobot};
 };
 
 export default useRobotSystem;

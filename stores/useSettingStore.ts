@@ -1,6 +1,9 @@
 import { create } from "zustand";
 
 interface SettingState {
+  fcmToken: string | null;
+  setFCMToken: (token: string) => void;
+
   isMobileMenuOpen: boolean;
   setMobileMenu: (value: boolean) => void;
 
@@ -12,10 +15,12 @@ interface SettingState {
 
   robotDetailsOpen: boolean;
   setRobotDetailsOpen: (value: boolean) => void;
-  
 }
 
 export const useSettingStore = create<SettingState>((set) => ({
+  fcmToken: null,
+  setFCMToken: (value: string) => set({ fcmToken: value }),
+
   isMobileMenuOpen: false,
   setMobileMenu: (value: boolean) => set({ isMobileMenuOpen: value }),
 
