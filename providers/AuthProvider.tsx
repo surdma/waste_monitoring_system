@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { User } from "@/interfaces";
 import { auth } from "@/lib/firebase";
 import { useUserStore } from "@/stores/userStore";
 import { onAuthStateChanged } from "firebase/auth";

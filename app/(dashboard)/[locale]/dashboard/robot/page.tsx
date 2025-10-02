@@ -21,7 +21,6 @@ import { useState } from "react";
 import useRobotSystem from "@/hooks/use-robot-system";
 
 import { ViewMode } from "@/types";
-import RobotConfigSideBar from "@/components/robot-config-sideBar";
 import { formatTime } from "@/utils/formatters";
 import PageHeader from "@/components/PageHeader";
 import MetricSection from "@/components/MetricSection";

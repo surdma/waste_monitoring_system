@@ -1,12 +1,10 @@
 "use client";
 
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/app-sidebar";
 import Navbar from "@/components/navbar";
 import DiaglogSection from "@/components/dialog-section";
 import { useQuery } from "@tanstack/react-query";
-import { fetchPerformance, fetchRobotData } from "@/hooks/use-robot-system";
-import { useEffect } from "react";
+import { fetchPerformance } from "@/hooks/use-robot-system";
 import { useRobotStore } from "@/stores/useRobotStore";
 import RobotConfigSideBar from "@/components/robot-config-sideBar";
 import Loading from "@/components/loading";

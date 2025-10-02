@@ -3,33 +3,24 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import {
-  initialWardAlerts,
   initialWards,
   initialHealthRisks,
 } from "@/constants/data";
 import useWardRealTimeData from "@/hooks/useWardRealTimeData";
-import { WardAlert } from "@/interfaces";
 import {
-  getBinStatusConfig,
-  getAirQualityConfig,
   getPriorityConfig,
 } from "@/utils/configs";
-import { formatTime, formatDateTime } from "@/utils/formatters";
-import { Progress } from "@/components/ui/progress";
+import { formatDateTime } from "@/utils/formatters";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   FileText,
   Building2,
-  BarChart3,
   ClipboardCheck,
   Activity,
   Shield,
-  Trash2,
   Badge,
   Wind,
   FlaskConical,
-  LineChart,
-  PieChart,
   Calendar,
   Target,
   Download,
@@ -37,7 +28,6 @@ import {
   SettingsIcon,
   Settings2,
 } from "lucide-react";
-import { motion } from "motion/react";
 import { useState } from "react";
 import { useUserStore } from "@/stores/userStore";
 import PageHeader from "@/components/PageHeader";

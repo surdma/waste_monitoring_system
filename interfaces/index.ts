@@ -143,7 +143,7 @@ export interface StatusConfig {
   color: string;
   textColor: string;
   bgColor: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   icon: any;
   pulse: boolean;
 }

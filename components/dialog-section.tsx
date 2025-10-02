@@ -33,7 +33,6 @@ import { formatTime, formatDateTime } from "@/utils/formatters";
 import { useUserStore } from "@/stores/userStore";
 import { useSettingStore } from "@/stores/useSettingStore";
 import { useRobotStore } from "@/stores/useRobotStore";
-import Loading from "./loading";
 
 const DiaglogSection: React.FC = () => {
   const { user } = useUserStore();

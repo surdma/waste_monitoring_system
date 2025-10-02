@@ -15,7 +15,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import useUser from "@/hooks/use-user";
-import { useUserStore } from "@/stores/userStore";
 
 const AuthSection = () => {
   const translate = useTranslations("Auth");

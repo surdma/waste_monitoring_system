@@ -2,11 +2,9 @@
 
 import * as React from "react";
 import {
-  AlertTriangle,
   Bot,
   LanguagesIcon,
   Moon,
-  TrendingUp,
 } from "lucide-react";
 
 import { navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
@@ -20,7 +18,7 @@ import { toast } from "sonner";
 
 import { Separator } from "@radix-ui/react-separator";
 import { motion } from "motion/react";
-import { SidebarTrigger, useSidebar } from "./ui/sidebar";
+import { useSidebar } from "./ui/sidebar";
 import {
   Select,
   SelectContent,

@@ -1,7 +1,5 @@
 import {
   initialRobotActivityLogs,
-  initialRobotAlerts,
-  initialRobotFleet,
   initialWards,
 } from "@/constants/data";
 import {
@@ -12,7 +10,7 @@ import {
   WardData,
 } from "@/interfaces";
 import { useRobotStore } from "@/stores/useRobotStore";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import axios from "axios";
 
 export const fetchRobotData = async (): Promise<RobotData> => {

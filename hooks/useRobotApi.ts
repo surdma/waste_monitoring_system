@@ -1,11 +1,7 @@
-import {
-  initialRobotActivityLogs,
-  initialRobotAlerts,
-  initialRobotFleet,
-} from "@/constants/data";
-import { ActivityLog, AlertItem, Metric, RobotData } from "@/interfaces";
+
+
 import { useRobotStore } from "@/stores/useRobotStore";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 
 const useRobotSystem = () => {
   const { robot, updateRobot } = useRobotStore();

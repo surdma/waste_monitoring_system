@@ -9,7 +9,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
 import { Bell } from "lucide-react";
 import {
   Select,

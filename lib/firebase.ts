@@ -9,7 +9,7 @@ import {
 } from "firebase/messaging";
 
 import { getAuth } from "firebase/auth";
-import { getFirestore, initializeFirestore } from "firebase/firestore";
+import { initializeFirestore } from "firebase/firestore";
 import { setLogLevel } from "firebase/firestore";
 setLogLevel("debug");
 

@@ -7,11 +7,10 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
-import { dummy_chart_data, initialWards } from "@/constants/data";
+import { initialWards } from "@/constants/data";
 import useRobotSystem from "@/hooks/use-robot-system";
 import { useRouter } from "@/i18n/navigation";
 import { WardData } from "@/interfaces";
@@ -22,14 +21,8 @@ import { getTranslation } from "@/utils/formatters";
 import { FileText, HospitalIcon, MonitorIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import {
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+
+
 
 const robot_activities = [
   {
