@@ -5,8 +5,7 @@ import Image from "next/image";
 import WasteImage from "@/app/assets/waste.jpg";
 import { AuthSection } from "@/components/auth";
 import { useTranslations } from 'next-intl';
-import { Button } from "@/components/ui/button";
-import { Eye, Headset } from "lucide-react";
+
 
 
 export default function Home() {
@@ -39,7 +38,7 @@ export default function Home() {
                 {t("intro_subtitle_1")}
               </p>
             </CardContent>
-            <CardAction className="font-semibold font-roboto flex space-x-3">
+            {/* <CardAction className="font-semibold font-roboto flex space-x-3">
               <Button variant={"ghost"} className="border border-white hover:bg-black text-[1rem] px-12 py-6">
                 <Eye />
                 <span>Enter Guest Mode</span>
@@ -48,7 +47,7 @@ export default function Home() {
                 <Headset />
                 <span>Contact Support</span>
               </Button>
-            </CardAction>
+            </CardAction> */}
           </Card>
         </div>
       </div>

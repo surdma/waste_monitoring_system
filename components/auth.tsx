@@ -9,11 +9,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import useUser from "@/hooks/use-user";
 
 const AuthSection = () => {
@@ -58,7 +56,7 @@ const LoginSection: React.FC<AuthProps> = ({ translate, userHook }) => {
           {translate("signin_card_description")}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      {/* <CardContent>
         <form className="flex flex-col gap-6" method="post">
           <div className="grid gap-2">
             <Label htmlFor="hospital_id">
@@ -94,15 +92,15 @@ const LoginSection: React.FC<AuthProps> = ({ translate, userHook }) => {
             </Link>
           </div>
         </form>
-      </CardContent>
+      </CardContent> */}
       <CardFooter className="flex-col gap-2">
-        <Button
+        {/* <Button
           type="submit"
           className="w-full"
           onClick={async () => await userHook.onLoginUser()}
         >
           {`${userHook.isLoading ? "Loading..." : translate("sign_in")}`}
-        </Button>
+        </Button> */}
         <Button
           variant="outline"
           className="w-full cursor-pointer"
@@ -128,7 +126,7 @@ const RegisterSection: React.FC<AuthProps> = ({ translate, userHook }) => {
           {translate("signup_card_description")}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      {/* <CardContent>
         <form className="flex flex-col gap-6" method="post">
           <div className="grid gap-2">
             <Label htmlFor="full_name">{translate("label_full_name")}</Label>
@@ -179,16 +177,16 @@ const RegisterSection: React.FC<AuthProps> = ({ translate, userHook }) => {
             />
           </div>
         </form>
-      </CardContent>
+      </CardContent> */}
       <CardFooter className="flex-col gap-2 ">
        
-         <Button
+         {/* <Button
           type="submit"
           className="w-full"
           onClick={async () => await userHook.onRegisterUser()}
         >
           {`${userHook.isLoading ? "Loading..." : translate("sign_up")}`}
-        </Button>
+        </Button> */}
 
         <Button
           variant="outline"
