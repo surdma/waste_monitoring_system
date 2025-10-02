@@ -3,7 +3,7 @@ import { Poppins, Roboto, Inter } from "next/font/google";
 import "../../globals.css";
 import QueryProvider from "../../../providers/QueryProvider";
 import localFont from "next/font/local";
-
+import { SpeedInsights } from "@vercel/speed-insights/next"
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -58,6 +58,7 @@ export default async function HomeLayout({
               {children}
               <NotificationPermission />
               <Toaster richColors position="top-center" />
+              <SpeedInsights/>
             </>
           </QueryProvider>
         </NextIntlClientProvider>

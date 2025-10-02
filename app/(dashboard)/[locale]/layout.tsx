@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins, Roboto, Inter } from "next/font/google";
 import "../../globals.css";
+import { SpeedInsights } from "@vercel/speed-insights/next"
 import { cookies } from "next/headers";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
@@ -63,6 +64,7 @@ export default async function RootLayout({
                 {children}
                 <NotificationPermission />
                 <Toaster richColors position="top-center" />
+                <SpeedInsights />
               </>
             </DashboardLayout>
           </Providers>
