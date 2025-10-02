@@ -30,6 +30,7 @@ import { Switch } from "@/components/ui/switch";
 import Webcam from "react-webcam";
 import { useSettingStore } from "@/stores/useSettingStore";
 import { useRobotStore } from "@/stores/useRobotStore";
+import Loading from "@/components/loading";
 
 const viewports: RobotViewPort[] = [
   {
@@ -47,24 +48,20 @@ const viewports: RobotViewPort[] = [
 ];
 
 export default function RobotPage() {
-
-
   const [viewMode, setViewMode] = useState<ViewMode>("3D");
   const robotSystem = useRobotSystem();
   const { robot } = useRobotStore();
 
   const { setRobotDetailsOpen } = useSettingStore();
 
-  if(!robot) return <div>Loading.........</div>
-
-
+  if (!robot) return <Loading />;
 
   const quick_metrics: Metric[] = [
     {
       id: 0,
       title: "Battery",
-      value: robot.batteryLevel,
-      status: "Status"
+      value: robot.battery_level.toFixed(0),
+      status: "Status",
     },
     {
       id: 1,
@@ -76,74 +73,71 @@ export default function RobotPage() {
       id: 2,
       title: "Signal",
       caption: "Strong connection",
-      value: robot.signalStrength,
+      value: robot.signal_strength,
     },
     {
       id: 3,
       title: "Distance",
       caption: "Today's journey",
-      value: robot.totalDistance,
+      value: robot.total_distance,
     },
   ];
 
   return (
-     <main className="flex-1 h-[calc(100vh-4rem)] flex flex-col min-w-0">
-        <PageHeader
-          title={robot.name}
-          assest={{
-            Icon: PlayCircle,
-            PopIcon: Signal,
-            color: "emerald-500",
-          }}
-          caption={`${robot.id} • ${robot.currentTask}`}
-          location={robot.currentWard}
-          timestamp={`Updated ${formatTime(robot.lastUpdate)}`}
-        >
-          <div className="flex flex-col sm:flex-row items-start sm:items-center  space-x-3 space-y-3 sm:space-y-0">
-            <Tabs
-              defaultValue={viewports[0].value}
-              onValueChange={(value) => setViewMode(value as ViewMode)}
-            >
-              <TabsList className="flex gap-2 ">
-                {viewports.map((port, idx) => (
-                  <TabsTrigger
-                    key={idx}
-                    value={port.value}
-                    className="flex items-center rounded-xl px-4 py-2 data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-500 border-2"
-                  >
-                    <Building2 className="w-4 h-4 mr-2" />
-                    {port.title}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setRobotDetailsOpen(true)}
-              className=""
-            >
-              <Eye className="w-4 h-4 mr-2" />
-              Details
-            </Button>
-          </div>
-        </PageHeader>
-
-        <MetricSection metrics={quick_metrics} />
-
-        <div className="flex-1 p-6">
-          <AnimatePresence mode="wait">
-            {viewMode === "3D" && <Robot3DView robot={robot} />}
-
-            {viewMode === "Camera" && (
-              <CameraSection robotSystem={robotSystem} />
-            )}
-
-            {viewMode === "Map" && <MapSection />}
-          </AnimatePresence>
+    <main className="flex-1 h-[calc(100vh-4rem)] flex flex-col min-w-0">
+      <PageHeader
+        title={robot.name}
+        assest={{
+          Icon: PlayCircle,
+          PopIcon: Signal,
+          color: "emerald-500",
+        }}
+        caption={`${robot.id} • ${robot.current_task}`}
+        location={robot.current_ward}
+        timestamp={`Updated ${formatTime(robot.last_update)}`}
+      >
+        <div className="flex flex-col sm:flex-row items-start sm:items-center  space-x-3 space-y-3 sm:space-y-0">
+          <Tabs
+            defaultValue={viewports[0].value}
+            onValueChange={(value) => setViewMode(value as ViewMode)}
+          >
+            <TabsList className="flex gap-2 ">
+              {viewports.map((port, idx) => (
+                <TabsTrigger
+                  key={idx}
+                  value={port.value}
+                  className="flex items-center rounded-xl px-4 py-2 data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-500 border-2"
+                >
+                  <Building2 className="w-4 h-4 mr-2" />
+                  {port.title}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setRobotDetailsOpen(true)}
+            className=""
+          >
+            <Eye className="w-4 h-4 mr-2" />
+            Details
+          </Button>
         </div>
-      </main>
+      </PageHeader>
 
+      <MetricSection metrics={quick_metrics} />
+
+      <div className="flex-1 p-6">
+        <AnimatePresence mode="wait">
+          {viewMode === "3D" && <Robot3DView robot={robot} />}
+
+          {viewMode === "Camera" && <CameraSection robotSystem={robotSystem} />}
+
+          {viewMode === "Map" && <MapSection />}
+        </AnimatePresence>
+      </div>
+    </main>
   );
 }
 

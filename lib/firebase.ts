@@ -1,4 +1,5 @@
 import { initializeApp } from "firebase/app";
+
 // import { getAnalytics } from "firebase/analytics";
 import {
   getMessaging,
@@ -7,25 +8,40 @@ import {
   onMessage,
 } from "firebase/messaging";
 
+import { getAuth } from "firebase/auth";
+import { getFirestore, initializeFirestore } from "firebase/firestore";
+import { setLogLevel } from "firebase/firestore";
+setLogLevel("debug");
+
 const firebaseConfig = {
-  apiKey: "AIzaSyBre0u4WuqQJyiKyEmDepHbBCSsVRRT5tY",
-  authDomain: "projectx-370c2.firebaseapp.com",
-  projectId: "projectx-370c2",
-  storageBucket: "projectx-370c2.firebasestorage.app",
-  messagingSenderId: "863336927980",
-  appId: "1:863336927980:web:db650b20ec3966cd594bc9",
-  measurementId: "G-3VKTV5NPM5",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.NEXT_PUBLIC_MEASUREMENT_ID,
 };
 
 const vapidKey =
   "BHRg-fs_brdp7fprCjUBvtmZRLrY6zoWKsUtEdjY7-arRSlfmYAHK7t75i5erAtNfo0xHl97avlchJqUWFPJt48";
 
-
 const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(
+  app,
+  { experimentalAutoDetectLongPolling: true },
+  "(default)"
+);
+
 let messaging: Messaging | null = null;
 
-if (typeof window !== "undefined") {
-  messaging = getMessaging(app);
+try {
+  if (typeof window !== "undefined") {
+    messaging = getMessaging(app);
+  }
+} catch (error) {
+  console.error("Error initializing FCM:", error);
 }
 
 const getFCMToken = async (): Promise<string | null> => {
@@ -33,10 +49,10 @@ const getFCMToken = async (): Promise<string | null> => {
     console.warn("Firebase Messaging not available (likely server-side)");
     return null;
   }
-  
+
   try {
-    const token = await getToken(messaging, { 
-      vapidKey: vapidKey
+    const token = await getToken(messaging, {
+      vapidKey: vapidKey,
     });
     return token;
   } catch (error) {
@@ -51,8 +67,8 @@ const onMessageListener = (callback: (payload: any) => void) => {
     console.warn("Firebase Messaging not available");
     return () => {};
   }
-  
+
   return onMessage(messaging, callback);
 };
 
-export { messaging, getFCMToken, onMessageListener as onMessage };
+export { db, auth, messaging, getFCMToken, onMessageListener as onMessage };

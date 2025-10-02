@@ -71,14 +71,16 @@ export default function Navbar() {
     <motion.header
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className={`fixed top-0 h-16 backdrop-blur-xl border-b flex items-center justify-between px-6 w-full z-50 ${
-        context.open ? "sm:pr-[18rem]" : "sm:pr-6"
-      } `}
+      className={`fixed top-0 h-16 backdrop-blur-xl border-b flex items-center justify-between px-6 w-full z-50
+         ${
+        context.open ? "sm:pr-[1rem]" : "sm:pr-6"
+      }
+         `}
     >
       <div className="flex items-center space-x-4">
-        <div>
+        {/* <div>
           <SidebarTrigger size={"icon"} />
-        </div>
+        </div> */}
         <div className="flex items-center space-x-3">
           <div className="hidden sm:flex w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg items-center justify-center">
             <Bot className="w-5 h-5 text-white" />
@@ -103,7 +105,7 @@ export default function Navbar() {
             <span className="">{getTranslation(robot?.status, translate)}</span>
           </div>
 
-          {robot && (
+          {/* {robot && (
             <>
               <div className="flex items-center space-x-2">
                 <TrendingUp className="w-4 h-4 text-emerald-500" />
@@ -115,11 +117,11 @@ export default function Navbar() {
               <div className="flex items-center space-x-2">
                 <AlertTriangle className="w-4 h-4 text-amber-500" />
                 <span className="">
-                  {robot.alertsActive} {getTranslation("Alerts", translate)}
+                  {robot.alerts_active} {getTranslation("Alerts", translate)}
                 </span>
               </div>
             </>
-          )}
+          )} */}
         </div>
         <Separator
           orientation="vertical"

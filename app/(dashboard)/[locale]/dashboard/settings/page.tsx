@@ -59,7 +59,7 @@ export default function SettingPage() {
 
   const selectedWard = "WARD-A";
 
-  const currentWard =
+  const current_ward =
     initialWards.find((w) => w.id === selectedWard) || initialWards[0];
   const currentAirQuality = airQuality.find((a) => a.wardId === selectedWard);
   const currentDisinfectantSystem = disinfectantSystems.find(
@@ -113,7 +113,6 @@ export default function SettingPage() {
         }}
       ></PageHeader>
 
-      {/* Main Dashboard Content */}
       <div className="flex-1 p-6 overflow-auto">
         <Tabs defaultValue="overview" className="space-y-6">
           <TabsList className="dark:bg-slate-800/50 border-slate-700 p-1">
@@ -554,5 +553,13 @@ export default function SettingPage() {
         </Tabs>
       </div>
     </main>
+  );
+}
+
+const UserManagement = () => {
+  return (
+    <div>
+      Users
+    </div>
   );
 }

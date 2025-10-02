@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import DashboardLayout from "./dashboard-layout";
 import { getMessages } from "next-intl/server";
-import Providers from "@/app/providers";
+import Providers from "@/providers/QueryProvider";
 import NotificationPermission from "@/components/NotificationPermission";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -50,8 +50,8 @@ export default async function RootLayout({
   const fonts = `${roboto.variable} ${poppins.variable} ${inter.variable} ${FoundersGrotesk.variable} antialiased`;
 
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <body className={fonts}>
+    <html lang={locale} suppressHydrationWarning={true}>
+      <body className={fonts} suppressHydrationWarning={true}>
         <NextIntlClientProvider
           key={locale}
           locale={locale}

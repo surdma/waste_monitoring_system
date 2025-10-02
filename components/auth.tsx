@@ -14,9 +14,12 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import useUser from "@/hooks/use-user";
+import { useUserStore } from "@/stores/userStore";
 
 const AuthSection = () => {
   const translate = useTranslations("Auth");
+  const userHook = useUser();
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-6">
@@ -30,10 +33,10 @@ const AuthSection = () => {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="sign-in" className="w-full max-w-sm">
-          <LoginSection translate={translate} />
+          <LoginSection translate={translate} userHook={userHook} />
         </TabsContent>
         <TabsContent value="sign-up">
-          <RegisterSection translate={translate} />
+          <RegisterSection translate={translate} userHook={userHook} />
         </TabsContent>
       </Tabs>
     </div>
@@ -42,9 +45,10 @@ const AuthSection = () => {
 
 interface AuthProps {
   translate: ReturnType<typeof useTranslations>;
+  userHook: ReturnType<typeof useUser>;
 }
 
-const LoginSection: React.FC<AuthProps> = ({ translate }) => {
+const LoginSection: React.FC<AuthProps> = ({ translate, userHook }) => {
   return (
     <Card>
       <CardHeader>
@@ -63,8 +67,10 @@ const LoginSection: React.FC<AuthProps> = ({ translate }) => {
             </Label>
             <Input
               id="hospital_id"
-              type="text"
+              type="email"
+              name="email"
               placeholder={translate("placeholder_hospital_id")}
+              onChange={userHook.handleFormData}
               required
             />
           </div>
@@ -73,6 +79,8 @@ const LoginSection: React.FC<AuthProps> = ({ translate }) => {
             <Input
               id="password"
               type="password"
+              name="password"
+              onChange={userHook.handleFormData}
               placeholder="*****************"
               required
             />
@@ -89,8 +97,12 @@ const LoginSection: React.FC<AuthProps> = ({ translate }) => {
         </form>
       </CardContent>
       <CardFooter className="flex-col gap-2">
-        <Button type="submit" className="w-full">
-          {translate("sign_in")}
+        <Button
+          type="submit"
+          className="w-full"
+          onClick={async () => await userHook.onLoginUser()}
+        >
+          {`${userHook.isLoading ? "Loading..." : translate("sign_in")}`}
         </Button>
         <Button
           variant="outline"
@@ -106,7 +118,7 @@ const LoginSection: React.FC<AuthProps> = ({ translate }) => {
   );
 };
 
-const RegisterSection: React.FC<AuthProps> = ({ translate }) => {
+const RegisterSection: React.FC<AuthProps> = ({ translate, userHook }) => {
   return (
     <Card>
       <CardHeader>
@@ -123,7 +135,10 @@ const RegisterSection: React.FC<AuthProps> = ({ translate }) => {
             <Label htmlFor="full_name">{translate("label_full_name")}</Label>
             <Input
               id="full_name"
-              type="text"
+              type="name"
+              name="full_name"
+              value={userHook.formData.full_name}
+              onChange={userHook.handleFormData}
               placeholder={translate("placeholder_full_name")}
               required
             />
@@ -133,7 +148,10 @@ const RegisterSection: React.FC<AuthProps> = ({ translate }) => {
             <Input
               id="email"
               type="email"
-              placeholder={translate("signup_placeholder_email")}
+              name="email"
+              value={userHook.formData.email}
+              onChange={userHook.handleFormData}
+              placeholder={translate("placeholder_email")}
               required
             />
           </div>
@@ -142,6 +160,8 @@ const RegisterSection: React.FC<AuthProps> = ({ translate }) => {
             <Input
               id="password"
               type="password"
+              name="password"
+              onChange={userHook.handleFormData}
               placeholder="********************"
               required
             />
@@ -152,7 +172,9 @@ const RegisterSection: React.FC<AuthProps> = ({ translate }) => {
             </Label>
             <Input
               id="c_password"
-              type="c_password"
+              type="password"
+              name="c_password"
+              onChange={userHook.handleFormData}
               placeholder="********************"
               required
             />
@@ -160,9 +182,15 @@ const RegisterSection: React.FC<AuthProps> = ({ translate }) => {
         </form>
       </CardContent>
       <CardFooter className="flex-col gap-2 ">
-        <Button type="submit" className="w-full">
-          {translate("signup_register_button")}
+       
+         <Button
+          type="submit"
+          className="w-full"
+          onClick={async () => await userHook.onRegisterUser()}
+        >
+          {`${userHook.isLoading ? "Loading..." : translate("sign_up")}`}
         </Button>
+
         <Button
           variant="outline"
           className="w-full cursor-pointer"

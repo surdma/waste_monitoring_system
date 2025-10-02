@@ -9,6 +9,8 @@ import { fetchPerformance, fetchRobotData } from "@/hooks/use-robot-system";
 import { useEffect } from "react";
 import { useRobotStore } from "@/stores/useRobotStore";
 import RobotConfigSideBar from "@/components/robot-config-sideBar";
+import Loading from "@/components/loading";
+import useWebSocket from "@/hooks/useWebSocket";
 
 export default function DashboardLayout({
   children,
@@ -17,11 +19,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
   defaultOpen: boolean;
 }) {
-  const { data: roboData } = useQuery({
-    queryKey: ["robot"],
-    queryFn: fetchRobotData,
-  });
-
+ 
   const { data: overview_metrics } = useQuery({
     queryKey: ["performance"],
     queryFn: fetchPerformance,
@@ -29,26 +27,18 @@ export default function DashboardLayout({
 
   const { setRobot, robot } = useRobotStore();
 
-  useEffect(() => {
-    if (roboData) {
-      setRobot(roboData);
-    }
-  }, [roboData, setRobot]);
+  useWebSocket();
 
-  if (!robot)
-    return (
-      <div className="flex justify-center items-center h-screen w-full">
-        Loading.........
-      </div>
-    );
+ 
+  if (!robot) return <Loading />;
 
   return (
     <SidebarProvider defaultChecked={defaultOpen}>
-      <AppSidebar />
+      {/* <AppSidebar /> */}
       <main className="flex w-full min-h-screen">
         <div className="flex-1 flex w-full flex-col overflow-hidden">
           <Navbar />
-          <div className="flex-1 mt-18 mr-0 sm:mr-80 overflow-hidden">
+          <div className="p-2 sm:p-16 flex-1 mt-18 mr-0 sm:mr-80 overflow-hidden">
             {children}
           </div>
         </div>

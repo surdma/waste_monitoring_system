@@ -2,12 +2,13 @@
 import { useSettingStore } from "@/stores/useSettingStore";
 import { getFCMToken, onMessage, messaging } from "@/lib/firebase";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useUserStore } from "@/stores/userStore";
 
 const useFcmToken = () => {
   const [permission, setPermission] =
     useState<NotificationPermission>("default");
   const { fcmToken, setFCMToken } = useSettingStore();
+  const {updateUser} = useUserStore();
 
   useEffect(() => {
     if (typeof window === "undefined" || !("Notification" in window)) {
@@ -28,6 +29,7 @@ const useFcmToken = () => {
           const token = await getFCMToken();
           if (token) {
             setFCMToken(token);
+            updateUser({fcmToken: token});
           } else {
             console.log("No FCM token available");
           }
@@ -70,7 +72,7 @@ const useFcmToken = () => {
     };
 
     initializeNotifications();
-  }, [setFCMToken]);
+  }, [setFCMToken, updateUser]);
 
   return { fcmToken, permission };
 };

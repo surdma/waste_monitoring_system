@@ -23,7 +23,7 @@ export const formatFullDateTime = (date: string | Date): string => {
   const d = typeof date === "string" ? new Date(date) : date;
   return d.toLocaleString("en-US", {
     year: "numeric",
-    month: "2-digit",
+    month: "short",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",

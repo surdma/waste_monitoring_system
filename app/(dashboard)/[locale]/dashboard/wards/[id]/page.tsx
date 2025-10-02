@@ -1,9 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { dummy_chart_data, initialWards } from "@/constants/data";
-import useWardRealTimeData from "@/hooks/useWardRealTimeData";
+import { initialWards } from "@/constants/data";
+import useWardRealTimeData, { fetchWard } from "@/hooks/useWardRealTimeData";
 import { useUserStore } from "@/stores/userStore";
 import { formatTime } from "@/utils/formatters";
 import {
@@ -17,34 +18,81 @@ import {
   FlaskConical,
 } from "lucide-react";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import MetricSection from "@/components/MetricSection";
-import { Metric } from "@/interfaces";
+import { BinData, Metric } from "@/interfaces";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import {
   getAirQualityConfig,
   getBinStatusConfig,
   getStatusColor,
 } from "@/utils/configs";
 import { Badge } from "@/components/ui/badge";
-import {
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import Loading from "@/components/loading";
+import { useQuery } from "@tanstack/react-query";
+import { useParams } from "next/navigation";
+import AnalyticCard from "@/components/AnalyticCard";
 
-export default function WardPage({ params }: { params: { id: string } }) {
+export default function WardPage() {
+  const params = useParams();
+  const ward = `${params.id}`;
+
   const {
     wards,
     airQuality,
     wardAlerts,
     disinfectantSystems,
     disinfectantConcentration,
+
   } = useWardRealTimeData();
+
+  
+
+  const { data, isLoading } = useQuery({
+    queryKey: [ward],
+    queryFn: () => fetchWard(ward, "7d"),
+    experimental_prefetchInRender: true,
+  });
+
+
+
+  console.log("Fetched ward data:", data?.length);
+  console.log("First  data points:", data?.slice(0, 1));
+  console.log("Last  data points:", data?.slice(-1));
+
+  const chart_data: BinData[] = data || [];
+
+  // Compute waste level metrics
+  const waste_level_datas = chart_data
+    .filter((d) => d.sensor_type === "waste_level")
+    .map((d) => d.value);
+
+  const maxWasteLevel = waste_level_datas.length
+    ? Math.max(...waste_level_datas, 0)
+    : 0;
+  const minWasteLevel = waste_level_datas.length
+    ? Math.min(...waste_level_datas, 0)
+    : 0;
+  const avgWasteLevel = waste_level_datas.length
+    ? waste_level_datas.reduce((sum, val) => sum + val, 0) /
+      waste_level_datas.length
+    : 0;
+
+  // Compute air quality metrics
+  const air_quality_datas = chart_data
+    .filter((d) => d.sensor_type === "aqi_level")
+    .map((d) => d.value);
+
+  const maxAirQuality = air_quality_datas.length
+    ? Math.max(...air_quality_datas, 0)
+    : 0;
+  const minAirQuality = air_quality_datas.length
+    ? Math.min(...air_quality_datas, 0)
+    : 0;
+  const avgAirQuality = air_quality_datas.length
+    ? air_quality_datas.reduce((sum, val) => sum + val, 0) /
+      air_quality_datas.length
+    : 0;
 
   const { user } = useUserStore();
 
@@ -53,48 +101,57 @@ export default function WardPage({ params }: { params: { id: string } }) {
   const [complaintModalOpen, setComplaintModalOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
 
-  const currentWard =
-    initialWards.find((w) => w.id === params.id) || initialWards[0];
+  const current_ward =
+    initialWards.find((w) => w.id === ward) || initialWards[0];
 
-  const currentAirQuality = airQuality.find((a) => a.wardId === currentWard.id);
+  const currentAirQuality = airQuality.find((a) => a.wardId === current_ward.id);
   const currentAlerts = wardAlerts.filter(
-    (a) => a.wardId === currentWard.id && !a.resolved
+    (a) => a.wardId === current_ward.id && !a.resolved
   );
 
   const currentDisinfectantSystem = disinfectantSystems.find(
-    (d) => d.wardId === currentWard.id
+    (d) => d.wardId === current_ward.id
   );
   const currentDisinfectantConcentration = disinfectantConcentration.find(
-    (d) => d.wardId === currentWard.id
+    (d) => d.wardId === current_ward.id
   );
 
   const averageFillLevel =
-    wards.reduce((sum, bin) => sum + bin.fillLevel, 0) /
-    wards.length;
+    wards.length > 0
+      ? wards.reduce((sum, bin) => sum + bin.fill_level, 0) / wards.length
+      : 0;
 
-  const collectionsToday = wards.reduce(
-    (sum, bin) => sum + bin.collectionsToday,
+  const collections_today = wards.reduce(
+    (sum, bin) => sum + bin.collections_today,
     0
   );
+
+  // Determine collection priority based on waste level
+  const getCollectionPriority = (wasteLevel: number) => {
+    if (wasteLevel >= 80) return "Critical";
+    if (wasteLevel >= 50) return "High";
+    if (wasteLevel >= 20) return "Medium";
+    return "Low";
+  };
 
   const ward_metrics: Metric[] = [
     {
       id: 0,
       title: "Waste Level",
-      value: averageFillLevel,
-      status: currentWard.status || "Empty",
+      value: avgWasteLevel,
+      status: current_ward.status || "Empty",
     },
     {
       id: 1,
       title: "Air Quality Index",
-      value: currentAirQuality?.qualityIndex || 82,
-      status: currentAirQuality?.status || "Good",
+      value: avgAirQuality,
+      status: currentAirQuality?.status || "Unknown",
     },
     {
       id: 2,
       title: "Collections",
       caption: "Completed today",
-      value: collectionsToday,
+      value: collections_today,
     },
     {
       id: 3,
@@ -105,24 +162,26 @@ export default function WardPage({ params }: { params: { id: string } }) {
       value: currentAlerts.length,
     },
     {
-      id: 3,
+      id: 4,
       title: "Collection Priority",
-      value: 76,
-      status: "critical",
+      value: avgWasteLevel.toFixed(1),
+      status: getCollectionPriority(avgWasteLevel),
     },
   ];
+
+  if (!user || isLoading) return <Loading />;
 
   return (
     <main className="flex-1 flex flex-col min-w-0 overflow-y-scroll scrollbar-hide">
       <PageHeader
-        title={currentWard.name}
+        title={current_ward.name}
         assest={{
           Icon: Trash,
           PopIcon: Shredder,
           color: "blue-500",
         }}
         location={""}
-        timestamp={`Last Inspection: ${formatTime(currentWard.lastInspection)}`}
+        timestamp={`Last Inspection: ${formatTime(current_ward.last_inspection)}`}
       >
         <div className="flex items-center space-x-3">
           {user.role === "Guest" && (
@@ -148,55 +207,61 @@ export default function WardPage({ params }: { params: { id: string } }) {
 
       <MetricSection metrics={ward_metrics} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6  px-6 my-6">
+      <div className="px-6 my-6">
         <AnalyticCard
           title="Medical Waste Analytics"
+          chart_data={chart_data}
+          chart_key="waste_level"
           metrics={[
             {
-              title: "Collection Efficiency",
-              value: "94.2%",
+              title: "Max Waste Level",
+              value: `${maxWasteLevel.toFixed(1)}%`,
               color: "emerald",
             },
-            { title: "Avg Response Time", value: "2.3h", color: "blue" },
-            { title: "Collections/Day", value: "12", color: "yellow" },
-          ]}
-        />
-        <AnalyticCard
-          title="Environmental Analytics"
-          metrics={[
             {
-              title: " Air Quality Index",
-              value: "88%",
-              color: "green",
+              title: "Min Waste Level",
+              value: `${minWasteLevel.toFixed(1)}%`,
+              color: "blue",
             },
-            { title: "Disinfectant Level", value: "75%", color: "cyan" },
-            { title: "Sprays Today", value: "4", color: "purple" },
+            {
+              title: "Avg Waste Level",
+              value: `${avgWasteLevel.toFixed(1)}%`,
+              color: "yellow",
+            },
           ]}
+          // timeRange={timeRange}
+          // setTimeRange={setTimeRange}
         />
-
-        {/* <div className="text-center ">
-                    <LineChart className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">Gas Pollutant Trends</p>
-                    <p className="text-xs">Disinfection effectiveness</p>
-                  </div> */}
-
-        {/* <div className="text-center ">
-                  <PieChart className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                  <p className="text-lg font-medium">
-                    Collection Priority Analysis
-                  </p>
-                  <p className="text-sm text-slate-600">
-                    Priority scoring effectiveness and response times
-                  </p>
-                </div> */}
       </div>
 
       <div className="px-6 my-6">
-        <AnalyticCard title="Priority Collection Performance" metrics={[]} />
+        <AnalyticCard
+          title="Environmental Analytics"
+          chart_data={chart_data}
+          chart_key="aqi_level"
+          // timeRange={timeRange}
+          // setTimeRange={setTimeRange}
+          metrics={[
+            {
+              title: "Air Quality Index",
+              value: `${avgAirQuality.toFixed(1)}`,
+              color: "green",
+            },
+            {
+              title: "Max Air Quality",
+              value: `${maxAirQuality.toFixed(1)}`,
+              color: "cyan",
+            },
+            {
+              title: "Min Air Quality",
+              value: `${minAirQuality.toFixed(1)}`,
+              color: "purple",
+            },
+          ]}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 px-6 my-6">
-        {/* Medical Waste Status */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -210,7 +275,7 @@ export default function WardPage({ params }: { params: { id: string } }) {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {currentWard ? (
+              {current_ward ? (
                 <div className="space-y-4">
                   <motion.div
                     whileHover={{ scale: 1.02 }}
@@ -221,36 +286,36 @@ export default function WardPage({ params }: { params: { id: string } }) {
                       <div className="flex items-center space-x-3">
                         <div
                           className={`w-12 h-12 rounded-lg ${
-                            getBinStatusConfig(currentWard.status).bgColor
+                            getBinStatusConfig(current_ward.status).bgColor
                           } flex items-center justify-center`}
                         >
                           <Trash2
                             className={`w-6 h-6 ${
-                              getBinStatusConfig(currentWard.status).textColor
+                              getBinStatusConfig(current_ward.status).textColor
                             }`}
                           />
                         </div>
                         <div>
-                          <h3 className="font-medium ">{currentWard.id}</h3>
-                          <p className="text-sm ">{currentWard.location}</p>
+                          <h3 className="font-medium ">{current_ward.id}</h3>
+                          <p className="text-sm ">{current_ward.location}</p>
                         </div>
                       </div>
                       <Badge
                         className={`${
-                          getBinStatusConfig(currentWard.status).color
+                          getBinStatusConfig(current_ward.status).color
                         } `}
                       >
-                        {currentWard.fillLevel.toFixed(1)}%
+                        {current_ward.fill_level.toFixed(1)}%
                       </Badge>
                     </div>
 
                     <div className="mb-3">
                       <motion.div
                         initial={{ width: 0 }}
-                        animate={{ width: `${currentWard.fillLevel}%` }}
+                        animate={{ width: `${current_ward.fill_level}%` }}
                         transition={{ duration: 1, ease: "easeOut" }}
                         className={`h-2 rounded-full transition-all duration-1000 bg-${getStatusColor(
-                          currentWard?.status || "empty"
+                          current_ward?.status || "empty"
                         )} `}
                       />
                     </div>
@@ -259,7 +324,7 @@ export default function WardPage({ params }: { params: { id: string } }) {
                       <div>
                         <span className="">Capacity: </span>
                         <span className="font-medium ">
-                          {currentWard.capacity}L
+                          {current_ward.capacity}L
                         </span>
                       </div>
 
@@ -267,18 +332,18 @@ export default function WardPage({ params }: { params: { id: string } }) {
                         <span className="">Priority: </span>
                         <span
                           className={`font-medium ${
-                            currentWard.collectionPriority === "Critical"
+                            current_ward.collection_priority === "Critical"
                               ? "text-red-400"
                               : "text-green-400"
                           }`}
                         >
-                          {currentWard.collectionPriority}
+                          {current_ward.collection_priority}
                         </span>
                       </div>
                     </div>
 
                     <div className="mt-3 text-xs ">
-                      Last drop: {formatTime(currentWard.lastDrop)}
+                      Last drop: {formatTime(current_ward.last_update)}
                     </div>
                   </motion.div>
 
@@ -289,16 +354,16 @@ export default function WardPage({ params }: { params: { id: string } }) {
                         <span>Current Level:</span>
                         <span
                           className={`text-${getStatusColor(
-                            currentWard.status
+                            current_ward.status
                           )}`}
                         >
-                          {currentWard.status || "Unknown"}
+                          {current_ward.status || "Unknown"}
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span>Last Maintenance:</span>
                         <span>
-                          {formatTime(currentWard.lastMaintenance) || "N/A"}
+                          {formatTime(current_ward.last_maintenance) || "N/A"}
                         </span>
                       </div>
                     </div>
@@ -314,7 +379,6 @@ export default function WardPage({ params }: { params: { id: string } }) {
           </Card>
         </motion.div>
 
-        {/* Air Quality Status */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -338,7 +402,7 @@ export default function WardPage({ params }: { params: { id: string } }) {
                     >
                       {currentAirQuality.gasPollutantIndex}
                     </div>
-                    <div className="text-sm ">Ait Pollutant/Quality Index</div>
+                    <div className="text-sm ">Air Pollutant/Quality Index</div>
                     <Badge
                       className={`mt-2 ${
                         getAirQualityConfig(currentAirQuality.status).color
@@ -373,7 +437,6 @@ export default function WardPage({ params }: { params: { id: string } }) {
           </Card>
         </motion.div>
 
-        {/* Disinfectant System */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -402,12 +465,6 @@ export default function WardPage({ params }: { params: { id: string } }) {
                         {currentDisinfectantConcentration.concentrationStatus}
                       </Badge>
                     </div>
-                    {/* <Progress
-                      value={
-                        currentDisinfectantConcentration.concentrationLevel
-                      }
-                      className="h-2 mb-2"
-                    /> */}
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{
@@ -415,7 +472,8 @@ export default function WardPage({ params }: { params: { id: string } }) {
                       }}
                       transition={{ duration: 1, ease: "easeOut" }}
                       className={`h-2 rounded-full transition-all duration-1000 bg-${getStatusColor(
-                        currentDisinfectantConcentration.concentrationStatus || "empty"
+                        currentDisinfectantConcentration.concentrationStatus ||
+                          "empty"
                       )} `}
                     />
 
@@ -476,72 +534,3 @@ export default function WardPage({ params }: { params: { id: string } }) {
     </main>
   );
 }
-
-interface CardProp {
-  title: string;
-  value: string;
-  color: string;
-}
-
-const AnalyticCard: React.FC<{
-  title: string;
-  metrics?: CardProp[];
-}> = ({ title, metrics }) => {
-  return (
-    <Card className="dark:bg-slate-800/30  border-slate-700/50 backdrop-blur-sm">
-      <CardHeader>
-        <CardTitle className="text-white">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <div className="h-80 text-xs  rounded-lg flex items-center justify-center">
-            <ResponsiveContainer width="100%" height={"100%"}>
-              <LineChart data={dummy_chart_data} >
-                <XAxis dataKey="date" />
-                <YAxis
-                  label={{
-                    value: "AQI",
-                    angle: -90,
-                    position: "insideLeft",
-                  }}
-                />{" "}
-                <Tooltip
-                  labelStyle={{
-                    color: "black",
-                  }}
-                />
-                <Line
-                  type="basis"
-                  dataKey="aqi"
-                  stroke="#8884d8"
-                  strokeWidth={1}
-                  dot={{ r: 5 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-
-          {metrics && (
-            <div className="grid grid-cols-3 gap-4 text-center">
-              {metrics.map((metric, idx) => {
-                return (
-                  <div
-                    key={idx}
-                    className="border-2 dark:bg-slate-800/50 rounded-lg p-3"
-                  >
-                    <div
-                      className={`text-lg font-bold text-${metric.color}-400`}
-                    >
-                      {metric.value}
-                    </div>
-                    <div className="text-xs text-slate-400">{metric.title}</div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
-  );
-};

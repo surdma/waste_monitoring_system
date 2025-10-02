@@ -20,13 +20,13 @@ const useRobotSystem = () => {
 
         const newBatteryLevel =
           robot.status === "Charging"
-            ? Math.min(100, robot.batteryLevel + Math.random() * 3)
-            : Math.max(5, robot.batteryLevel - Math.random() * 1.5);
+            ? Math.min(100, robot.battery_level + Math.random() * 3)
+            : Math.max(5, robot.battery_level - Math.random() * 1.5);
 
         const newData = {
           ...robot,
-          batteryLevel: Math.round(newBatteryLevel),
-          lastUpdate: new Date(),
+          battery_level: Math.round(newBatteryLevel),
+          last_update: new Date(),
           efficiency: Math.max(
             85,
             Math.min(98, robot.efficiency + (Math.random() - 0.5) * 2)
@@ -35,14 +35,14 @@ const useRobotSystem = () => {
             35,
             Math.min(75, robot.temperature + (Math.random() - 0.5) * 3)
           ),
-          signalStrength: Math.max(
+          signal_strength: Math.max(
             70,
-            Math.min(54, robot.signalStrength + (Math.random() - 0.5) * 5)
+            Math.min(54, robot.signal_strength + (Math.random() - 0.5) * 5)
           ),
-          workingHours:
+          working_hours:
             robot.status === "Active"
-              ? robot.workingHours + 1 / 3600
-              : robot.workingHours,
+              ? robot.working_hours + 1 / 3600
+              : robot.working_hours,
         };
       }
 
@@ -59,7 +59,7 @@ const useRobotSystem = () => {
       //     90,
       //     Math.min(99, prev.uptime + (Math.random() - 0.5) * 0.3)
       //   ),
-      //   totalDistance: prev.totalDistance + Math.random() * 0.1,
+      //   total_distance: prev.total_distance + Math.random() * 0.1,
       // }));
 
       // Simulate new activity logs occasionally

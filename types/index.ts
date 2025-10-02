@@ -1,4 +1,4 @@
-export type UserRole = "Admin" | "Staff" | "Guest" | "Supervisor";
+export type UserRole = "Admin" | "Staff" | "Guest";
 export type AlertPriority = "Critical" | "High" | "Medium" | "Low";
 export type RobotStatus =
   | "Active"
@@ -33,3 +33,14 @@ export type DisinfectantConcentration =
   | "Adequate"
   | "Low"
   | "Depleted";
+
+export type SensorType =
+  | "waste_level"
+  | "aqi_level"
+  | "disinfectant_level"
+  | "temperature"
+  | "humidity"
+  | "co2"
+  | "voc"
+  | "pm2.5"
+  | "pm10";

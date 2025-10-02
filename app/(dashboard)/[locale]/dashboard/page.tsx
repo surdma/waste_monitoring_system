@@ -1,5 +1,6 @@
 "use client";
 
+import AnalyticCard from "@/components/AnalyticCard";
 import MetricSection from "@/components/MetricSection";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import useRobotSystem from "@/hooks/use-robot-system";
 import { useRouter } from "@/i18n/navigation";
 import { WardData } from "@/interfaces";
 import { useRobotStore } from "@/stores/useRobotStore";
+import { SensorType } from "@/types";
 import { getStatusColor } from "@/utils/configs";
 import { getTranslation } from "@/utils/formatters";
 import { FileText, HospitalIcon, MonitorIcon } from "lucide-react";
@@ -61,19 +63,21 @@ const trends = [
     name: "Waste Fill Rate",
     value: "75%",
     trend: "+5%",
+    sensor_type: "waste_level",
   },
-  {
-    name: "Alert Frequency",
-    value: "75%",
-    trend: "+5%",
-  },
+  // {
+  //   name: "Alert Frequency",
+  //   value: "75%",
+  //   trend: "+5%",
+  //   sensor_type:"aqi_level"
+  // },
   {
     name: "Air Quality Index",
     value: "Good",
     trend: "Good",
+    sensor_type: "aqi_level",
   },
 ];
-
 
 export default function Overview() {
   const translate = useTranslations("Dashboard");
@@ -85,7 +89,7 @@ export default function Overview() {
   return (
     <>
       {robot && (
-        <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <main className="flex-1 flex flex-col min-w-0 overflow-hidden ">
           <PageHeader
             title={`${translate("dashboard_title")}`}
             caption={`${translate("dashboard_subtitle")}`}
@@ -149,7 +153,7 @@ export default function Overview() {
                   switch (index) {
                     case 1:
                       activity_value = getTranslation(
-                        robot.currentTask,
+                        robot.current_task,
                         translate
                       );
                       break;
@@ -162,7 +166,7 @@ export default function Overview() {
 
                     default:
                       activity_value = getTranslation(
-                        robot.currentWard,
+                        robot.current_ward,
                         translate
                       );
                   }
@@ -185,44 +189,21 @@ export default function Overview() {
               <h3 className="font-bold text-2xl my-6">{`${translate(
                 "weekly_trend_title"
               )}`}</h3>
-              <div className="flex flex-col sm:flex-row w-full  mx-auto justify-between gap-4">
+
+              <div className="flex flex-col sm:flex-row w-full justify-between gap-4">
                 {trends.map((trend, index) => {
                   return (
-                    <Card key={index} className="shadow-none w-full ">
-                      <CardHeader>
-                        {getTranslation(trend.name, translate)}
-                      </CardHeader>
-                      <CardDescription className="font-bold text-4xl ml-7">
-                        {trend.value}
-                      </CardDescription>
-                      <CardContent className="font-bold text-[10px] text-foreground p-2 h-36">
-                        <ResponsiveContainer width="100%" height={"100%"}>
-                          <LineChart data={dummy_chart_data}>
-                            <XAxis dataKey="date" />
-                            <YAxis
-                              label={{
-                                value: "AQI",
-                                angle: -90,
-                                position: "insideLeft",
-                              }}
-                            />{" "}
-                            <Tooltip
-                              labelStyle={{
-                                color: "black",
-                              }}
-                            />
-                            <Line
-                              type="basis"
-                              dataKey="aqi"
-                              stroke="#8884d8"
-                              strokeWidth={1}
-                              dot={{ r: 5 }}
-                            />
-                          </LineChart>
-                        </ResponsiveContainer>
-                      </CardContent>
-                    </Card>
+                    <AnalyticCard
+                      key={index}
+                      title={trend.name}
+                      chart_data={[]}
+                      // timeRange={"24h"}
+                      // setTimeRange={() => {}}
+                      chart_key={trend.sensor_type as SensorType}
+                      metrics={[]}
+                    />
                   );
+                
                 })}
               </div>
             </div>
@@ -235,7 +216,7 @@ export default function Overview() {
 
 const WardSection: React.FC<{ wards: WardData[] }> = ({ wards }) => {
   const navigation = useRouter();
-   const translate = useTranslations("Dashboard");
+  const translate = useTranslations("Dashboard");
 
   return (
     <motion.div
@@ -244,30 +225,27 @@ const WardSection: React.FC<{ wards: WardData[] }> = ({ wards }) => {
       className={`backdrop-blur-sm flex w-full flex-col sm:flex-row gap-4  sm:mt-6`}
     >
       {wards.map((ward, idx) => {
-       
         return (
           <Card key={idx} className="w-full backdrop-blur-sm">
-            <CardHeader>
+            <CardHeader className="">
               <p className="text-2xl text-slate-400 uppercase tracking-wide">
                 {getTranslation(ward.name, translate)}
               </p>
             </CardHeader>
-            <CardContent className="p-4">
-              <div className="flex flex-col space-y-2">
-                <div className="flex justify-between text-base">
-                  <span>Bin Level</span>
-                  <span>{ward.fillLevel}%</span>
-                </div>
-                <div className="w-full bg-slate-700 rounded-full h-2">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${ward.fillLevel}%` }}
-                    transition={{ duration: 1, ease: "easeOut" }}
-                    className={`h-2 rounded-full transition-all duration-1000 bg-${getStatusColor(
-                      ward.status || "empty"
-                    )} `}
-                  />
-                </div>
+            <CardContent className="p-4 flex flex-col space-y-2 ">
+              <div className="flex justify-between text-base">
+                <span>Bin Level</span>
+                <span>{ward.fill_level}%</span>
+              </div>
+              <div className="w-full bg-slate-700 rounded-full h-2">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${ward.fill_level}%` }}
+                  transition={{ duration: 1, ease: "easeOut" }}
+                  className={`h-2 rounded-full transition-all duration-1000 bg-${getStatusColor(
+                    ward.status || "empty"
+                  )} `}
+                />
               </div>
             </CardContent>
             <CardFooter className="flex justify-end ">

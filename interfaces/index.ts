@@ -1,6 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { RobotStatus, AlertPriority, ViewMode, AirQualityStatus, BinStatus, UserRole, DisinfectantConcentration, CollectionPriority, DisinfectantStatus } from "@/types";
-
+import {
+  RobotStatus,
+  AlertPriority,
+  ViewMode,
+  AirQualityStatus,
+  BinStatus,
+  UserRole,
+  DisinfectantConcentration,
+  CollectionPriority,
+  DisinfectantStatus,
+  SensorType,
+} from "@/types";
 
 interface Trend {
   current: number;
@@ -11,24 +21,24 @@ export interface RobotData {
   id: string;
   name: string;
   status: RobotStatus;
-  batteryLevel: number;
+  battery_level: number;
   batteryThreshold: number;
-  currentTask: string;
-  lastUpdate: Date;
-  currentWard: string;
+  current_task: string;
+  last_update: Date;
+  current_ward: string;
   efficiency: number;
   temperature: number;
-  signalStrength: number;
+  signal_strength: number;
   position: { x: number; y: number; floor: number };
   route: Array<{ x: number; y: number; timestamp: Date }>;
-  totalDistance: number;
-  workingHours: number;
-  collectionsToday: number;
-  energySaved: number;
-  alertsActive: number;
-  fillRate: Trend;
-  alertFrequency: Trend;
-  airQualityTrend: Trend;
+  total_distance: number;
+  working_hours: number;
+  collections_today: number;
+  energy_saved: number;
+  alerts_active: number;
+  fill_rate: Trend;
+  alert_frequency: Trend;
+  air_quality_trend: Trend;
 }
 
 export interface ActivityLog {
@@ -53,28 +63,45 @@ export interface AlertItem {
   autoResolve?: boolean;
 }
 
-
 // Ward Monitoring Types
 
 export interface WardData {
   id: string;
   name: string;
-  lastInspection: Date;
-  binId: string;
-  collectionPriority: CollectionPriority;
-  priorityScore: number; // 0-100 score based on fill level + air quality
+  last_inspection: Date;
+  bin_id: string;
+  collection_priority: CollectionPriority;
+  priority_score: number; // 0-100 score based on fill level + air quality
   location: string;
-  fillLevel: number; // 0-100%
+  fill_level: number; // 0-100%
   capacity: number; // liters
-  lastEmptied: Date;
-  lastDrop: Date;
+  last_emptied: Date;
+  last_update: Date;
   status: BinStatus;
   temperature: number;
   weight: number;
-  segregationType: string;
-  collectionsToday: number;
-  estimatedFullTime?: Date;
-  lastMaintenance: Date;
+  segregation_type: string;
+  collections_today: number;
+  estimated_full_time?: Date;
+  last_maintenance: Date;
+}
+
+export interface ChartData {
+  timestamp: string;
+  ward: string;
+  bin_id: string;
+  waste_level: number;
+  aqi_level: number;
+  temperature: number;
+  disinfectant_level: number;
+}
+
+export interface BinData {
+  timestamp: string;
+  ward: string;
+  bin_id: string;
+  sensor_type: SensorType;
+  value: number;
 }
 
 export interface AirQualityData {
@@ -92,7 +119,6 @@ export interface AirQualityData {
   qualityIndex: number;
 }
 
-
 export interface ActivityLogEntry {
   id: string;
   timestamp: Date;
@@ -106,8 +132,8 @@ export interface ActivityLogEntry {
 
 export interface HealthRisk {
   id: string;
-  type: 'Toxin' | 'Infection' | 'Allergen' | 'Chemical';
-  level: 'Low' | 'Medium' | 'High' | 'Critical';
+  type: "Toxin" | "Infection" | "Allergen" | "Chemical";
+  level: "Low" | "Medium" | "High" | "Critical";
   description: string;
   mitigation: string;
   affectedAreas: string[];
@@ -144,24 +170,21 @@ export interface RobotViewPort {
   value: ViewMode;
 }
 
-
 export interface User {
-  full_name: string;
-  role: UserRole;
-  email: string;
+  uid?: string;
+  full_name?: string;
+  role?: UserRole;
+  email?: string;
+  fcmToken?: string;
 }
-
 
 export interface Metric {
-  id:number,
-  title: string,
-  value: any,
-  caption?: string,
-  status?: string,
+  id: number;
+  title: string;
+  value: any;
+  caption?: string;
+  status?: string;
 }
-
-
-
 
 //  Gas pollutant concentration
 export interface AirQualityData {
@@ -190,7 +213,7 @@ export interface DisinfectantSystem {
 export interface DisinfectantConcentrationData {
   id: string;
   wardId: string;
-  binId: string;
+  bin_id: string;
   concentrationLevel: number; // 0-100% disinfectant concentration around bin
   concentrationStatus: DisinfectantConcentration;
   lastSprayTime: Date;
@@ -210,7 +233,7 @@ export interface SprayEvent {
   id: string;
   wardId: string;
   timestamp: Date;
-  trigger: 'Manual' | 'Automatic' | 'Scheduled';
+  trigger: "Manual" | "Automatic" | "Scheduled";
   duration: number;
   airQualityBefore: number;
   airQualityAfter?: number;
@@ -221,7 +244,7 @@ export interface SprayEvent {
 export interface WardAlert {
   id: string;
   wardId: string;
-  type: 'Waste' | 'Air' | 'Safety' | 'Maintenance' | 'Disinfectant';
+  type: "Waste" | "Air" | "Safety" | "Maintenance" | "Disinfectant";
   priority: AlertPriority;
   message: string;
   timestamp: Date;
@@ -243,8 +266,8 @@ export interface ActivityLogEntry {
 
 export interface HealthRisk {
   id: string;
-  type: 'Toxin' | 'Infection' | 'Allergen' | 'Chemical';
-  level: 'Low' | 'Medium' | 'High' | 'Critical';
+  type: "Toxin" | "Infection" | "Allergen" | "Chemical";
+  level: "Low" | "Medium" | "High" | "Critical";
   description: string;
   mitigation: string;
   affectedAreas: string[];

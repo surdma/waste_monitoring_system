@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins, Roboto, Inter } from "next/font/google";
 import "../../globals.css";
-import QueryProvider from "../../providers";
+import QueryProvider from "../../../providers/QueryProvider";
 import localFont from "next/font/local";
 
 import { NextIntlClientProvider } from "next-intl";
@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import NotificationPermission from "@/components/NotificationPermission";
 import { getMessages } from "next-intl/server";
+import { Toaster } from "@/components/ui/sonner";
 
 const FoundersGrotesk = localFont({
   src: "../../assets/fonts/FoundersGrotesk.woff",
@@ -56,6 +57,7 @@ export default async function HomeLayout({
             <>
               {children}
               <NotificationPermission />
+              <Toaster richColors position="top-center" />
             </>
           </QueryProvider>
         </NextIntlClientProvider>
