@@ -178,7 +178,7 @@ export default function Overview() {
               </div>
             </div>
 
-            <div className="mb-4">
+            {/* <div className="mb-4">
               <h3 className="font-bold text-2xl my-6">{`${translate(
                 "weekly_trend_title"
               )}`}</h3>
@@ -199,7 +199,7 @@ export default function Overview() {
                 
                 })}
               </div>
-            </div>
+            </div> */}
           </motion.div>
         </main>
       )}

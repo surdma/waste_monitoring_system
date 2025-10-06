@@ -163,7 +163,7 @@ const ControlPanel: React.FC<{ hook: ReturnType<typeof useRobotSystem> }> = ({
             className="w-full border-slate-600  hover:dark:bg-slate-700/50"
           >
             <Target className="w-4 h-4 mr-2" />
-            Set Destination
+            Turn Right
           </Button>
 
           <Button
@@ -172,7 +172,7 @@ const ControlPanel: React.FC<{ hook: ReturnType<typeof useRobotSystem> }> = ({
             className="w-full border-slate-600  hover:dark:bg-slate-700/50"
           >
             <Home className="w-4 h-4 mr-2" />
-            Return to Base
+            Turn Left
           </Button>
         </CardContent>
       </Card>
