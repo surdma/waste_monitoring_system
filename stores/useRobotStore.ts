@@ -13,6 +13,7 @@ interface RobotState {
   updateAlert: (id: string, updates: Partial<AlertItem>) => void;
 }
 
+
 export const useRobotStore = create<RobotState>((set) => ({
   robot: null,
   setRobot: (robot: RobotData) => set({ robot }),

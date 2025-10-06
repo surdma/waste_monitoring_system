@@ -45,8 +45,7 @@ const useWebSocket = (url?: string, options: UseWebSocketOptions = {}) => {
     onError,
     onMessage,
   } = options;
-
-  const defaultUrl = url || `${BASE_URL}/listener`;
+  const defaultUrl = url || `${BASE_URL}/ws?device=listener`;
 
   console.log(defaultUrl);
 
@@ -111,6 +110,18 @@ const useWebSocket = (url?: string, options: UseWebSocketOptions = {}) => {
               const robot = payload.data as RobotData;
               setRobot(robot);
             }
+          } else if (payload && payload.image) {
+            // Handle image frame: convert hex to base64 for img src
+            const hex = payload.image;
+            const bytes = new Uint8Array(hex.length / 2);
+            for (let i = 0; i < hex.length; i += 2) {
+              bytes[i / 2] = parseInt(hex.substring(i, i + 2), 16);
+            }
+            const blob = new Blob([bytes], { type: "image/jpeg" });
+            const url = URL.createObjectURL(blob);
+            // Dispatch custom event for components to listen to new frames
+            window.dispatchEvent(new CustomEvent("newFrame", { detail: { url } }));
+            // Revoke old URLs in components to avoid memory leaks
           }
         } catch (error) {
           console.error("Error parsing WebSocket message:", error);

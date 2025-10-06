@@ -9,6 +9,7 @@ import { useRobotStore } from "@/stores/useRobotStore";
 import RobotConfigSideBar from "@/components/robot-config-sideBar";
 import Loading from "@/components/loading";
 import useWebSocket from "@/hooks/useWebSocket";
+import { AppSidebar } from "@/components/app-sidebar";
 
 export default function DashboardLayout({
   children,
@@ -32,7 +33,7 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider defaultChecked={defaultOpen}>
-      {/* <AppSidebar /> */}
+      <AppSidebar />
       <main className="flex w-full min-h-screen">
         <div className="flex-1 flex w-full flex-col overflow-hidden">
           <Navbar />

@@ -17,6 +17,7 @@ interface Trend {
   previous: number;
 }
 
+
 export interface RobotData {
   id: string;
   name: string;
