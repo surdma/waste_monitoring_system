@@ -10,7 +10,6 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowLeft,
-  PauseCircle,
   Power,
   Settings,
   Wrench,
@@ -19,44 +18,62 @@ import {
 import useRobotSystem from "@/hooks/use-robot-system";
 import { useUserStore } from "@/stores/userStore";
 import { useSettingStore } from "@/stores/useSettingStore";
-import { useContext, useState } from "react";
+import { useContext, useState, FC, JSX } from "react";
 import { WebSocketContext } from "@/contexts/WebSocketContext";
 
-const ControlPanel: React.FC<{ hook: ReturnType<typeof useRobotSystem> }> = ({
-  hook,
-}) => {
+interface Robot {
+  temperature: number;
+  working_hours: number;
+}
+
+interface ControlPanelProps {
+  hook: {
+    robot: Robot | undefined;
+  };
+}
+
+type Control = {
+  name: string;
+  command: string;
+  icon: JSX.Element;
+};
+
+type CommandMessage = {
+  command: string;
+  angle?: number;
+};
+
+
+
+const ControlPanel: FC<ControlPanelProps> = ({ hook }) => {
   const robot = hook.robot;
 
-  const CONTROLLER = [
+  const CONTROLLER: Control[] = [
     {
       name: "Start",
       command: "forward",
       icon: <ArrowUp className="w-4 h-4 mr-2" />,
     },
-      {
+    {
       name: "Stop",
       command: "stop",
       icon: <Power className="w-4 h-4 mr-2" />,
     },
-
     {
       name: "Speed Up",
       command: "speed_up",
       icon: <ArrowUp className="w-4 h-4 mr-2" />,
     },
-     {
+    {
       name: "Speed Down",
       command: "speed_down",
       icon: <ArrowDown className="w-4 h-4 mr-2" />,
     },
-
-
     {
       name: "Reverse",
       command: "reverse",
       icon: <ArrowDown className="w-4 h-4 mr-2" />,
     },
-
     {
       name: "Turn Right",
       command: "right",
@@ -67,7 +84,6 @@ const ControlPanel: React.FC<{ hook: ReturnType<typeof useRobotSystem> }> = ({
       command: "left",
       icon: <ArrowLeft className="w-4 h-4 mr-2" />,
     },
-  
     {
       name: "Power off",
       command: "pause",
@@ -81,7 +97,7 @@ const ControlPanel: React.FC<{ hook: ReturnType<typeof useRobotSystem> }> = ({
   const [emergencyStop, setEmergencyStop] = useState(false);
 
   const handleSendCommand = (command: string, angle?: number) => {
-    const message = { command };
+    const message: CommandMessage = { command };
     if (angle !== undefined) {
       message.angle = angle;
     }
