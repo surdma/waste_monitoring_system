@@ -13,24 +13,13 @@ import {
   Power,
   Settings,
   Wrench,
-  StopCircle,
 } from "lucide-react";
 import useRobotSystem from "@/hooks/use-robot-system";
 import { useUserStore } from "@/stores/userStore";
 import { useSettingStore } from "@/stores/useSettingStore";
 import { useContext, useState, FC, JSX } from "react";
 import { WebSocketContext } from "@/contexts/WebSocketContext";
-
-interface Robot {
-  temperature: number;
-  working_hours: number;
-}
-
-interface ControlPanelProps {
-  hook: {
-    robot: Robot | undefined;
-  };
-}
+import { RobotSystemContext } from "@/contexts/RobotSystemContext";
 
 type Control = {
   name: string;
@@ -43,10 +32,10 @@ type CommandMessage = {
   angle?: number;
 };
 
-
-
-const ControlPanel: FC<ControlPanelProps> = ({ hook }) => {
-  const robot = hook.robot;
+const ControlPanel = () => {
+  const ws = useContext(WebSocketContext);
+  const robotContext = useContext(RobotSystemContext);
+  const robot = robotContext?.robot;
 
   const CONTROLLER: Control[] = [
     {
@@ -93,7 +82,7 @@ const ControlPanel: FC<ControlPanelProps> = ({ hook }) => {
 
   const { user } = useUserStore();
   const { setEditSettingsOpen, setMaintenanceOpen } = useSettingStore();
-  const ws = useContext(WebSocketContext);
+
   const [emergencyStop, setEmergencyStop] = useState(false);
 
   const handleSendCommand = (command: string, angle?: number) => {
@@ -112,7 +101,9 @@ const ControlPanel: FC<ControlPanelProps> = ({ hook }) => {
       {/* Robot Controls */}
       <Card className="bg-white dark:bg-slate-800/50 border-gray-200 dark:border-slate-700/50">
         <CardHeader>
-          <CardTitle className="text-sm text-gray-900 dark:text-gray-100">Robot Controls</CardTitle>
+          <CardTitle className="text-sm text-gray-900 dark:text-gray-100">
+            Robot Controls
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
@@ -120,7 +111,11 @@ const ControlPanel: FC<ControlPanelProps> = ({ hook }) => {
               <Button
                 key={index}
                 size="sm"
-                variant={control.command === "stop" || control.command === "pause" ? "destructive" : "default"}
+                variant={
+                  control.command === "stop" || control.command === "pause"
+                    ? "destructive"
+                    : "default"
+                }
                 className={`${
                   control.command === "stop" || control.command === "pause"
                     ? "bg-red-100 text-red-700 border-red-200 hover:bg-red-200 dark:bg-red-500/20 dark:text-red-400 dark:border-red-500/30 dark:hover:bg-red-500/30"
@@ -129,7 +124,9 @@ const ControlPanel: FC<ControlPanelProps> = ({ hook }) => {
                 onClick={() =>
                   handleSendCommand(
                     control.command,
-                    control.command === "right" || control.command === "left" ? 90 : undefined
+                    control.command === "right" || control.command === "left"
+                      ? 90
+                      : undefined
                   )
                 }
                 disabled={emergencyStop}
@@ -145,39 +142,59 @@ const ControlPanel: FC<ControlPanelProps> = ({ hook }) => {
       {/* System Status */}
       <Card className="bg-white dark:bg-slate-800/50 border-gray-200 dark:border-slate-700/50">
         <CardHeader>
-          <CardTitle className="text-sm text-gray-900 dark:text-gray-100">System Status</CardTitle>
+          <CardTitle className="text-sm text-gray-900 dark:text-gray-100">
+            System Status
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-600 dark:text-gray-400">Navigation</span>
+            <span className="text-xs text-gray-600 dark:text-gray-400">
+              Navigation
+            </span>
             <div className="flex items-center space-x-2">
               <div className="w-2 h-2 bg-emerald-500 rounded-full" />
-              <span className="text-xs text-gray-900 dark:text-gray-100">Online</span>
+              <span className="text-xs text-gray-900 dark:text-gray-100">
+                Online
+              </span>
             </div>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-600 dark:text-gray-400">Sensors</span>
+            <span className="text-xs text-gray-600 dark:text-gray-400">
+              Sensors
+            </span>
             <div className="flex items-center space-x-2">
               <div className="w-2 h-2 bg-emerald-500 rounded-full" />
-              <span className="text-xs text-gray-900 dark:text-gray-100">Operational</span>
+              <span className="text-xs text-gray-900 dark:text-gray-100">
+                Operational
+              </span>
             </div>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-600 dark:text-gray-400">Communication</span>
+            <span className="text-xs text-gray-600 dark:text-gray-400">
+              Communication
+            </span>
             <div className="flex items-center space-x-2">
               <div className="w-2 h-2 bg-emerald-500 rounded-full" />
-              <span className="text-xs text-gray-900 dark:text-gray-100">Connected</span>
+              <span className="text-xs text-gray-900 dark:text-gray-100">
+                Connected
+              </span>
             </div>
           </div>
           <Separator className="bg-gray-200 dark:bg-slate-700" />
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-gray-600 dark:text-gray-400">Temperature</span>
-              <span className="text-gray-900 dark:text-gray-100">{robot?.temperature.toFixed(2)}°C</span>
+              <span className="text-gray-600 dark:text-gray-400">
+                Temperature
+              </span>
+              <span className="text-gray-900 dark:text-gray-100">
+                {robot?.temperature.toFixed(2)}°C
+              </span>
             </div>
             <div className="flex items-center justify-between text-xs">
               <span className="text-gray-600 dark:text-gray-400">Uptime</span>
-              <span className="text-gray-900 dark:text-gray-100">{robot?.working_hours.toFixed(1)}h</span>
+              <span className="text-gray-900 dark:text-gray-100">
+                {robot?.working_hours.toFixed(1)}h
+              </span>
             </div>
           </div>
         </CardContent>
@@ -186,7 +203,9 @@ const ControlPanel: FC<ControlPanelProps> = ({ hook }) => {
       {user && user.role === "Admin" && (
         <Card className="bg-white dark:bg-slate-800/50 border-gray-200 dark:border-slate-700/50">
           <CardHeader>
-            <CardTitle className="text-sm text-gray-900 dark:text-gray-100">Admin Actions</CardTitle>
+            <CardTitle className="text-sm text-gray-900 dark:text-gray-100">
+              Admin Actions
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             <Button
@@ -208,7 +227,9 @@ const ControlPanel: FC<ControlPanelProps> = ({ hook }) => {
               Schedule Maintenance
             </Button>
             <div className="flex items-center justify-between p-2 bg-gray-50 dark:bg-slate-800/50 rounded-lg">
-              <span className="text-xs text-gray-600 dark:text-gray-400">Emergency Stop</span>
+              <span className="text-xs text-gray-600 dark:text-gray-400">
+                Emergency Stop
+              </span>
               <Switch
                 checked={emergencyStop}
                 onCheckedChange={(checked) => {

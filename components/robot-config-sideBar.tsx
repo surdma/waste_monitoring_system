@@ -90,7 +90,7 @@ const RobotConfigSideBar: React.FC = () => {
           })}
         </TabsList>
 
-        <ControlPanel hook={robotSystem} />
+        <ControlPanel />
         <AlertPanel hook={robotSystem} />
         <LogPanel hook={robotSystem} />
       </Tabs>
