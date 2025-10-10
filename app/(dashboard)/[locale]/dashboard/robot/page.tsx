@@ -1,5 +1,7 @@
 "use client";
 
+import { Suspense } from "react";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,19 +19,18 @@ import {
 } from "lucide-react";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
-import useRobotSystem from "@/hooks/use-robot-system";
+import { useContext, useState } from "react";
 
 import { ViewMode } from "@/types";
 import { formatTime } from "@/utils/formatters";
 import PageHeader from "@/components/PageHeader";
 import MetricSection from "@/components/MetricSection";
-import { Switch } from "@/components/ui/switch";
 
-import Webcam from "react-webcam";
 import { useSettingStore } from "@/stores/useSettingStore";
 import { useRobotStore } from "@/stores/useRobotStore";
 import Loading from "@/components/loading";
+import { RobotSystemContext } from "@/contexts/RobotSystemContext";
+import CameraSection from "@/components/camera-section";
 
 const viewports: RobotViewPort[] = [
   {
@@ -47,19 +48,30 @@ const viewports: RobotViewPort[] = [
 ];
 
 export default function RobotPage() {
+ 
+  return (
+    <Suspense fallback={<Loading />}>
+      <RobotPageContent  />
+    </Suspense>
+  );
+}
+
+ function RobotPageContent() {
   const [viewMode, setViewMode] = useState<ViewMode>("3D");
-  const robotSystem = useRobotSystem();
+  const robotContext = useContext(RobotSystemContext);
   const { robot } = useRobotStore();
 
   const { setRobotDetailsOpen } = useSettingStore();
 
   if (!robot) return <Loading />;
 
+  console.log(robot);
+
   const quick_metrics: Metric[] = [
     {
       id: 0,
       title: "Battery",
-      value: robot.battery_level.toFixed(0),
+      value: robot.battery_level,
       status: "Status",
     },
     {
@@ -131,7 +143,9 @@ export default function RobotPage() {
         <AnimatePresence mode="wait">
           {viewMode === "3D" && <Robot3DView robot={robot} />}
 
-          {viewMode === "Camera" && <CameraSection robotSystem={robotSystem} />}
+          {viewMode === "Camera" && (
+            <CameraSection />
+          )}
 
           {viewMode === "Map" && <MapSection />}
         </AnimatePresence>
@@ -140,55 +154,11 @@ export default function RobotPage() {
   );
 }
 
-const CameraSection: React.FC<{
-  robotSystem: ReturnType<typeof useRobotSystem>;
-}> = ({ robotSystem }) => {
-  return (
-    <motion.div
-      key="camera"
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      className="h-full"
-    >
-      <Card className="h-full  dark:border-slate-700/50 backdrop-blur-sm">
-        <CardHeader className="flex justify-between items-center">
-          <CardTitle className="flex items-center space-x-2">
-            <Camera className="w-5 h-5" />
-            <span>Live Camera Feed</span>
-          </CardTitle>
-
-          <Switch
-            onClick={() => robotSystem.setLiveStream(!robotSystem.liveStream)}
-          >
-            Live Stream
-          </Switch>
-        </CardHeader>
-
-        <CardContent className="h-full flex justify-center items-center">
-          {robotSystem.liveStream ? (
-            <Webcam
-              ref={robotSystem.videoRef}
-              audio={false}
-              mirrored={true}
-              className="w-fit rounded-lg"
-            />
-          ) : (
-            <div className="text-center">
-              <Camera className="w-12 h-12 mx-auto mb-2 opacity-50" />
-              <p className="text-sm">Camera </p>
-              <p className="text-xs text-slate-600">1920x1080 • 30fps</p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </motion.div>
-  );
-};
 
 const MapSection: React.FC = () => {
   return (
-    <motion.div
+   <Suspense fallback={<Loading />}>
+     <motion.div
       key="map"
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -217,12 +187,14 @@ const MapSection: React.FC = () => {
         </CardContent>
       </Card>
     </motion.div>
+   </Suspense>
   );
 };
 
 const Robot3DView: React.FC<{ robot: RobotData }> = ({ robot }) => {
   return (
-    <motion.div
+  <Suspense fallback={<Loading />}>
+     <motion.div
       key="3d"
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -312,5 +284,6 @@ const Robot3DView: React.FC<{ robot: RobotData }> = ({ robot }) => {
         </CardContent>
       </Card>
     </motion.div>
+   </Suspense>
   );
 };

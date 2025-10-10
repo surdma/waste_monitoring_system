@@ -1,4 +1,4 @@
-import { auth, db } from "@/lib/firebase";
+import { auth, firestore_db } from "@/lib/firebase";
 import { useUserStore } from "@/stores/userStore";
 import { UserRole } from "@/types";
 import {
@@ -150,7 +150,7 @@ const useUser = (): UseUserReturn => {
         email: formData.email,
       };
 
-      await setDoc(doc(db, "users", userCredential.user.uid), userData);
+      await setDoc(doc(firestore_db, "users", userCredential.user.uid), userData);
 
       setUser(userData);
       toast.success("Registration successful.");
@@ -181,7 +181,7 @@ const useUser = (): UseUserReturn => {
 
   const getUser = async (userId: string): Promise<FormData | null> => {
     try {
-      const docRef = doc(db, "users", userId);
+      const docRef = doc(firestore_db, "users", userId);
       const docSnap = await getDoc(docRef);
       if (docSnap.exists()) {
         return docSnap.data() as FormData;
@@ -195,7 +195,7 @@ const useUser = (): UseUserReturn => {
   };
 
   async function fetchAllUsers(): Promise<User[]> {
-    const usersRef = collection(db, "users");
+    const usersRef = collection(firestore_db, "users");
     const snapshot = await getDocs(usersRef);
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as User));
   }

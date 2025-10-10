@@ -76,14 +76,6 @@ export const getStatusConfig = (status: RobotStatus): StatusConfig => {
         icon: AlertTriangle,
         pulse: true,
       };
-    case "Offline":
-      return {
-        color: "from-gray-500 to-slate-500",
-        textColor: "text-gray-500",
-        bgColor: "bg-gray-500/10",
-        icon: AlertCircle,
-        pulse: false,
-      };
     default:
       return {
         color: "from-gray-500 to-slate-500",
@@ -292,27 +284,27 @@ export const getMetricValue = (metric: Metric) => {
       break;
     case metric.title.toLowerCase().includes("efficiency"):
       MetricIcon = TrendingUp;
-      metric_value = `${metric.value.toFixed(1)} %`;
+      metric_value = `${metric.value} %`;
       color = "purple-500";
       break;
     case metric.title.toLowerCase().includes("signal"):
       MetricIcon = Wifi;
-      metric_value = `${metric.value.toFixed(1)} %`;
+      metric_value = `${metric.value} %`;
       color = "blue-500";
       break;
     case metric.title.toLowerCase().includes("distance"):
       MetricIcon = Route;
-      metric_value = `${metric.value.toFixed(1)} km`;
+      metric_value = `${metric.value} km`;
       color = "emerald-500";
       break;
     case metric.title.toLowerCase().includes("waste level"):
       MetricIcon = Trash2;
-      metric_value = `${metric.value.toFixed(1)} %`;
+      metric_value = `${metric.value} %`;
       color = "orange-500";
       break;
     case metric.title.toLowerCase().includes("air quality"):
       MetricIcon = Wind;
-      metric_value = `${metric.value.toFixed(2)}`;
+      metric_value = `${metric.value}`;
       color = "emerald-500";
       break;
     case metric.title.toLowerCase().includes("collection"):
@@ -355,9 +347,9 @@ export const calculateCollectionPriority = (
 // Get human-readable label for chart_key
 export const getChartLabel = (key: SensorType) => {
   switch (key) {
-    case "waste_level":
+    case "waste_level_percent":
       return "Waste Level (%)";
-    case "aqi_level":
+    case "aqi":
       return "Air Quality Index";
     case "disinfectant_level":
       return "Disinfectant Level (%)";
@@ -453,88 +445,70 @@ export const getXAxisConfig = (timeRange: string, now: Date) => {
   return { min, max, interval };
 };
 
-// Filter data based on selected time range and sensor type
+
 export function filterDataByTimeRange(
   timeRange: string,
-  chart_key: SensorType,
-  chart_data: BinData[] | undefined
-): { timestamp: Date; value: number }[] {
-  if (!chart_data) return [];
-
+  data: BinData[],
+  customDate?: Date
+): BinData[] {
   const now = new Date();
-  let since: Date;
+  let startDate: Date;
+
   switch (timeRange) {
+    case "hourly":
+      startDate = new Date(now.getTime() - 60 * 60 * 1000); // Last hour
+      break;
     case "24h":
-      since = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      startDate = new Date(now.getTime() - 24 * 60 * 60 * 1000); // Last 24 hours
       break;
     case "7d":
-      since = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000); // Last 7 days
       break;
     case "30d":
-      since = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-      break;
-    case "1m":
-      since = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      startDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000); // Last 30 days
       break;
     case "3m":
-      since = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+      startDate = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000); // Last 3 months (~90 days)
       break;
     case "6m":
-      since = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000);
+      startDate = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000); // Last 6 months (~180 days)
       break;
     case "1y":
-      since = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+      startDate = new Date(now.getFullYear(), 0, 1); // January 1st of current year
+      break;
+    case "customDays":
+    case "customMonths":
+    case "customYears":
+      if (customDate) {
+        startDate = new Date(customDate.getTime());
+        // Adjust startDate based on timeRange for custom ranges
+        if (timeRange === "customMonths") {
+          startDate.setMonth(startDate.getMonth() - 1); // Last month
+        } else if (timeRange === "customYears") {
+          startDate.setFullYear(startDate.getFullYear() - 1); // Last year
+        }
+        // For customDays, use the selected date as is
+      } else {
+        startDate = new Date(0); // Fallback to all data
+      }
       break;
     default:
-      since = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      startDate = new Date(0); // Fetch all if no match
   }
 
-  // Filter data within range
-  const filtered = chart_data
-    .filter(
-      (d) => new Date(d.timestamp) >= since && d.sensor_type === chart_key
-    ) // Assume BinData has sensor_type if needed
-    .map((d) => ({ timestamp: new Date(d.timestamp), value: d.value }));
+  // Ensure startDate is at the start of the day for consistency
+  startDate.setHours(0, 0, 0, 0);
 
-  // Aggregate based on timeRange granularity to decluster
-  const bucketSizeMap: Record<
-    string,
-    {
-      truncFn: (date: Date) => Date;
-      interval: { minutes?: number; hours?: number; days?: number };
+  // Debug logging to verify ranges
+  // console.log(`Time Range: ${timeRange}, Start: ${startDate.toISOString()}, End: ${now.toISOString()}`);
+
+  return data.filter((d) => {
+    const timestamp = new Date(d.timestamp);
+    // Ensure timestamp is valid
+    if (isNaN(timestamp.getTime())) {
+      console.warn(`Invalid timestamp in data: ${d.timestamp}`);
+      return false;
     }
-  > = {
-    "24h": { truncFn: startOfMinute, interval: { minutes: 1 } }, // Per minute
-    "7d": { truncFn: startOfHour, interval: { hours: 1 } }, // Hourly
-    "30d": { truncFn: startOfDay, interval: { days: 1 } }, // Daily
-    "1m": { truncFn: startOfDay, interval: { days: 1 } },
-    "3m": { truncFn: startOfWeek, interval: { days: 7 } }, // Weekly
-    "6m": { truncFn: startOfMonth, interval: { days: 30 } }, // Monthly
-    "1y": { truncFn: startOfMonth, interval: { days: 30 } }, // Monthly
-  };
-  const { truncFn, interval } =
-    bucketSizeMap[timeRange] || bucketSizeMap["24h"];
-
-  const aggregated = new Map<string, { sum: number; count: number }>();
-  filtered.forEach((d) => {
-    const bucketKey = truncFn(d.timestamp).toISOString();
-    const entry = aggregated.get(bucketKey) || { sum: 0, count: 0 };
-    entry.sum += d.value;
-    entry.count++;
-    aggregated.set(bucketKey, entry);
+    return timestamp >= startDate && timestamp <= now;
   });
-
-  const result: { timestamp: Date; value: number }[] = [];
-  let current = truncFn(since);
-  while (current < now) {
-    const key = current.toISOString();
-    const entry = aggregated.get(key);
-    result.push({
-      timestamp: current,
-      value: entry ? entry.sum / entry.count : 0, // Average; fallback to 0 if no data
-    });
-    current = add(current, interval);
-  }
-
-  return result;
 }

@@ -11,7 +11,9 @@ import {
 import { getAuth } from "firebase/auth";
 import { initializeFirestore } from "firebase/firestore";
 import { setLogLevel } from "firebase/firestore";
-setLogLevel("debug");
+import { getDatabase } from "firebase/database";
+
+// setLogLevel("debug");
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -21,6 +23,7 @@ const firebaseConfig = {
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
   measurementId: process.env.NEXT_PUBLIC_MEASUREMENT_ID,
+  databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DB_URL,
 };
 
 const vapidKey =
@@ -28,11 +31,13 @@ const vapidKey =
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = initializeFirestore(
+
+const firestore_db = initializeFirestore(
   app,
   { experimentalAutoDetectLongPolling: true },
   "(default)"
 );
+const firebase_db = getDatabase(app);
 
 let messaging: Messaging | null = null;
 
@@ -71,4 +76,4 @@ const onMessageListener = (callback: (payload: any) => void) => {
   return onMessage(messaging, callback);
 };
 
-export { db, auth, messaging, getFCMToken, onMessageListener as onMessage };
+export { firestore_db,firebase_db, auth, messaging, getFCMToken, onMessageListener as onMessage };

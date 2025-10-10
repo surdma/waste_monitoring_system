@@ -21,7 +21,7 @@ interface Trend {
 export interface RobotData {
   id: string;
   name: string;
-  status: RobotStatus;
+  mode: RobotStatus;
   battery_level: number;
   batteryThreshold: number;
   current_task: string;
@@ -40,6 +40,7 @@ export interface RobotData {
   fill_rate: Trend;
   alert_frequency: Trend;
   air_quality_trend: Trend;
+  connection_status: "Online" | "Offline";
 }
 
 export interface ActivityLog {
@@ -98,12 +99,24 @@ export interface ChartData {
 }
 
 export interface BinData {
+  alcohol_ppm: number;
+  aqi: number;
+  benzene_ppm: number;
+  bin_id: string;
+  co2_ppm: number;
+  co_ppm: number;
+  h2s_ppm: number;
+  hydrogen_ppm: number;
+  nh3_ppm: number;
+  ppm: number;
+  smoke_ppm: number;
+  spray_activated: boolean;
   timestamp: string;
   ward: string;
-  bin_id: string;
-  sensor_type: SensorType;
-  value: number;
+  waste_level_cm: number;
+  waste_level_percent: number;
 }
+
 
 export interface AirQualityData {
   id: string;

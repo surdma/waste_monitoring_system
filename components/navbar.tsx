@@ -100,7 +100,7 @@ export default function Navbar() {
         <div className="hidden sm:flex items-center space-x-6 text-sm">
           <div className="flex items-center space-x-2">
             <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-            <span className="">{getTranslation(robot?.status, translate)}</span>
+            <span className="">{getTranslation(robot?.mode, translate)}</span>
           </div>
 
           {/* {robot && (
@@ -108,7 +108,7 @@ export default function Navbar() {
               <div className="flex items-center space-x-2">
                 <TrendingUp className="w-4 h-4 text-emerald-500" />
                 <span className="">
-                  {robot.efficiency.toFixed(2)}%{" "}
+                  {robot.efficiency}%{" "}
                   {getTranslation("Efficiency", translate)}
                 </span>
               </div>

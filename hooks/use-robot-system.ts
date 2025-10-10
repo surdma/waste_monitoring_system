@@ -11,14 +11,7 @@ import {
 } from "@/interfaces";
 import { useRobotStore } from "@/stores/useRobotStore";
 import { useRef, useState } from "react";
-import axios from "axios";
 
-export const fetchRobotData = async (): Promise<RobotData> => {
-  const res = await axios.get(`/api/robot`);
-  if (res.status !== 200)
-    throw new Error("Failed to load simulation activities");
-  return res.data;
-};
 
 export const fetchPerformance = async (): Promise<Metric> => {
   const res = await fetch(`/api/performance`);
@@ -27,7 +20,7 @@ export const fetchPerformance = async (): Promise<Metric> => {
 };
 
 const useRobotSystem = () => {
-  const { robot, updateRobot, alerts, updateAlert } = useRobotStore();
+  const { robot, alerts, updateAlert } = useRobotStore();
 
   //
 
@@ -53,7 +46,7 @@ const useRobotSystem = () => {
   //   const interval = setInterval(() => {
   //     if (robot) {
   //       const newBatteryLevel =
-  //         robot.status === "Charging"
+  //         robot.mode === "Charging"
   //           ? Math.min(100, robot.battery_level + Math.random() * 3)
   //           : Math.max(5, robot.battery_level - Math.random() * 1.5);
 
@@ -75,7 +68,7 @@ const useRobotSystem = () => {
   //         total_distance: robot.total_distance + Math.random() * 0.1,
 
   //         working_hours:
-  //           robot.status === "Active"
+  //           robot.mode === "Active"
   //             ? robot.working_hours + 1 / 3600
   //             : robot.working_hours,
   //       });

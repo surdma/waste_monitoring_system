@@ -4,7 +4,6 @@ export type RobotStatus =
   | "Active"
   | "Idle"
   | "Maintenance"
-  | "Offline"
   | "Charging"
   | "Emergency";
 export type ViewMode = "3D" | "Camera" | "Map" | "Analytics";
@@ -33,14 +32,16 @@ export type DisinfectantConcentration =
   | "Adequate"
   | "Low"
   | "Depleted";
-
 export type SensorType =
-  | "waste_level"
-  | "aqi_level"
+  | "waste_level_percent"
+  | "aqi"
   | "disinfectant_level"
-  | "temperature"
-  | "humidity"
-  | "co2"
-  | "voc"
-  | "pm2.5"
-  | "pm10";
+  | "alcohol_ppm"
+  | "benzene_ppm"
+  | "co2_ppm"
+  | "co_ppm"
+  | "h2s_ppm"
+  | "hydrogen_ppm"
+  | "nh3_ppm"
+  | "ppm"
+  | "smoke_ppm";

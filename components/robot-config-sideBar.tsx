@@ -1,34 +1,32 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-
 import {
   Activity,
   Settings,
-  Wrench,
-  PlayCircle,
-  PauseCircle,
-  Home,
   ChevronRight,
-  Target,
   BellDot,
+  Wifi,
+  Battery,
+  MapPin,
+  RefreshCw,
+  Bot,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
-
-import { motion } from "motion/react";
-import useRobotSystem from "@/hooks/use-robot-system";
-
+import { motion, AnimatePresence } from "motion/react";
 import { getPriorityConfig } from "@/utils/configs";
 import { formatTime, formatDateTime } from "@/utils/formatters";
-import { useUserStore } from "@/stores/userStore";
 import { useSettingStore } from "@/stores/useSettingStore";
 import useUser from "@/hooks/use-user";
-import { useRobotStore } from "@/stores/useRobotStore";
 import ControlPanel from "./ControlPanel";
+import { useContext, useState } from "react";
+import { RobotSystemContext } from "@/contexts/RobotSystemContext";
+import { WebSocketContext } from "@/contexts/WebSocketContext";
 
 const rightSideBar = [
   {
@@ -49,39 +47,151 @@ const rightSideBar = [
 ];
 
 const RobotConfigSideBar: React.FC = () => {
-  const robotSystem = useRobotSystem();
-
   const userHook = useUser();
+  const { isMobileMenuOpen, setMobileMenu } = useSettingStore();
+  const ws = useContext(WebSocketContext);
+  const robotContext = useContext(RobotSystemContext);
+  const robot = robotContext?.robot;
 
-  const {
-    isMobileMenuOpen,
-    setMobileMenu,
-  } = useSettingStore();
+  const [isStatusExpanded, setIsStatusExpanded] = useState(true);
 
   return (
     <motion.aside
       initial={{ x: 50, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
-      translate="yes"
-      transition={{
-        duration: 0.5,
-      }}
+      transition={{ duration: 0.5 }}
       className={`${
         isMobileMenuOpen ? "flex z-40" : "hidden"
-      } sm:flex flex-col fixed right-0 w-84 h-full backdrop-blur-xl border-l border-slate-800/50 `}
+      } sm:flex flex-col fixed right-0 w-[22rem] h-full bg-white dark:bg-slate-900/95 backdrop-blur-xl border-l border-gray-200 dark:border-slate-800/50 overflow-y-auto scrollbar-hide`}
     >
-       <div className="mt-18"></div>
+      <div className="mt-18"></div>
 
+      <Card className="m-4 bg-gray-50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700/50">
+        <CardHeader
+          className="cursor-pointer"
+          onClick={() => setIsStatusExpanded(!isStatusExpanded)}
+        >
+          <CardTitle className="text-sm text-gray-900 dark:text-gray-100 flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Bot className="w-5 h-5" />
+              <span>Robot Status</span>
+            </div>
+            {isStatusExpanded ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </CardTitle>
+        </CardHeader>
+        <AnimatePresence>
+          {isStatusExpanded && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-600 dark:text-gray-400">
+                    Connection
+                  </span>
+                  <Badge
+                    variant={
+                      robot?.connection_status === "Online"
+                        ? "default"
+                        : "destructive"
+                    }
+                    className={
+                      robot?.connection_status === "Online"
+                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400"
+                        : "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400"
+                    }
+                  >
+                    {robot?.connection_status === "Online"
+                      ? "Online"
+                      : "Offline"}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-600 dark:text-gray-400">
+                    Mode
+                  </span>
+                  <Badge
+                    className={
+                      robot?.mode === "Active"
+                        ? "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400"
+                        : robot?.mode === "Idle"
+                        ? "bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400"
+                        : robot?.mode === "Charging"
+                        ? "bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400"
+                        : robot?.mode === "Maintenance"
+                        ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-400"
+                        : "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400"
+                    }
+                  >
+                    {robot?.mode || "Unknown"}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-600 dark:text-gray-400">
+                    Battery
+                  </span>
+                  <div className="flex items-center space-x-2">
+                    <Battery className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                    <span className="text-xs text-gray-900 dark:text-gray-100">
+                      {robot?.battery_level}%
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-600 dark:text-gray-400">
+                    Signal
+                  </span>
+                  <div className="flex items-center space-x-2">
+                    <Wifi className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                    <span className="text-xs text-gray-900 dark:text-gray-100">
+                      {robot?.signal_strength}%
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-600 dark:text-gray-400">
+                    Location
+                  </span>
+                  <div className="flex items-center space-x-2">
+                    <MapPin className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                    <span className="text-xs text-gray-900 dark:text-gray-100">
+                      {robot?.current_ward || "Unknown"}
+                    </span>
+                  </div>
+                </div>
+                {robot?.connection_status === "Offline" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full border-gray-300 dark:border-slate-600 text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-slate-700/50"
+                    onClick={() => ws?.reconnect()}
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Reconnect
+                  </Button>
+                )}
+              </CardContent>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </Card>
 
-      <Tabs defaultValue={rightSideBar[0].value} className="h-72 flex-1 ">
-        <TabsList className="flex gap-2 w-full mx-1">
+      <Tabs defaultValue={rightSideBar[0].value} className="flex-1 px-4">
+        <TabsList className="flex gap-2 w-full bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700/50">
           {rightSideBar.map((item, index) => {
             const ActionIcon = item.icon;
             return (
               <TabsTrigger
                 key={index}
                 value={item.value}
-                className="flex items-center rounded-xl  data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-500 border-2"
+                className="flex items-center rounded-t-lg px-4 py-2 text-gray-900 dark:text-gray-100 data-[state=active]:bg-blue-100 data-[state=active]:text-blue-700 dark:data-[state=active]:bg-blue-500/20 dark:data-[state=active]:text-blue-400 border-b-2 border-transparent data-[state=active]:border-blue-500"
               >
                 <ActionIcon className="w-4 h-4 mr-1" />
                 {item.title}
@@ -91,26 +201,21 @@ const RobotConfigSideBar: React.FC = () => {
         </TabsList>
 
         <ControlPanel />
-        <AlertPanel hook={robotSystem} />
-        <LogPanel hook={robotSystem} />
+        <AlertPanel />
+        <LogPanel />
       </Tabs>
 
-      <div className="flex w-full flex-col space-y-2.5 p-3 ">
+      <div className="flex w-full flex-col space-y-2.5 p-4 border-t border-gray-200 dark:border-slate-700/50">
         <Button
-          className="sm:hidden"
-          onClick={() => {
-            setMobileMenu(!isMobileMenuOpen);
-          }}
+          className="sm:hidden bg-gray-100 dark:bg-slate-700/50 text-gray-900 dark:text-gray-100"
+          onClick={() => setMobileMenu(!isMobileMenuOpen)}
         >
           Hide
         </Button>
-
         <Button
           variant="destructive"
-          className="cursor-pointer"
-          onClick={ async() => {
-            await userHook.logout();
-          }}
+          className="bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-500/20 dark:text-red-400 dark:hover:bg-red-500/30"
+          onClick={async () => await userHook.logout()}
         >
           Logout
         </Button>
@@ -121,76 +226,112 @@ const RobotConfigSideBar: React.FC = () => {
 
 export default RobotConfigSideBar;
 
-const AlertPanel: React.FC<{ hook: ReturnType<typeof useRobotSystem> }> = ({
-  hook,
-}) => {
-  const {  alerts } = useRobotStore();
-  
+const AlertPanel = () => {
+  const robotContext = useContext(RobotSystemContext);
+  const alerts = robotContext?.alerts || [];
+
   return (
-    <TabsContent value="alerts" className="overflow-y-scroll scrollbar-hide px-3">
-         <div className="space-y-3 ">
-          {alerts
-            .map((alert) => {
-              const config = getPriorityConfig(alert.priority);
-              return (
-                <motion.div
-                  key={alert.id}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className={`p-3 rounded-lg border cursor-pointer transition-all hover:scale-102 dark:${config.bgColor} dark:border-slate-700/50`}
-                  onClick={() => hook.handleAlertDetails(alert)}
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-2 mb-1">
-                        <Badge className={`text-xs ${config.color} `}>
-                          {alert.priority}
-                        </Badge>
-                        <span className="text-xs ">{alert.category}</span>
-                      </div>
-                      <p className="text-sm  leading-tight">{alert.message}</p>
-                      <p className="text-xs text-slate-400 mt-1">
-                        {alert.robotId} • {formatTime(alert.timestamp)}
-                      </p>
+    <TabsContent
+      value="alerts"
+      className="overflow-y-scroll scrollbar-hide py-4 space-y-4"
+    >
+      <Card className="bg-white dark:bg-slate-800/50 border-gray-200 dark:border-slate-700/50">
+        <CardHeader>
+          <CardTitle className="text-sm text-gray-900 dark:text-gray-100 flex items-center">
+            <BellDot className="w-4 h-4 mr-2" />
+            Active Alerts ({alerts.filter((a) => !a.resolved).length})
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {alerts.map((alert) => {
+            const config = getPriorityConfig(alert.priority);
+            return (
+              <motion.div
+                key={alert.id}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className={`p-3 rounded-lg border cursor-pointer transition-all hover:scale-102 bg-${config.bgColor} dark:bg-${config.bgColor}/50 border-gray-200 dark:border-slate-700/50`}
+                onClick={() => robotContext?.handleAlertDetails(alert)}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-2 mb-1">
+                      <Badge className={`text-xs ${config.color}`}>
+                        {alert.priority}
+                      </Badge>
+                      <span className="text-xs text-gray-600 dark:text-gray-400">
+                        {alert.category}
+                      </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 flex-shrink-0 ml-2" />
+                    <p className="text-sm text-gray-900 dark:text-gray-100 leading-tight">
+                      {alert.message}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      {alert.robotId} • {formatTime(alert.timestamp)}
+                    </p>
                   </div>
-                </motion.div>
-              );
-            })}
-        </div>
+                  <ChevronRight className="w-4 h-4 text-gray-400 dark:text-gray-500 flex-shrink-0 ml-2" />
+                </div>
+              </motion.div>
+            );
+          })}
+          {alerts.length === 0 && (
+            <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+              No active alerts
+            </p>
+          )}
+        </CardContent>
+      </Card>
     </TabsContent>
   );
 };
 
-const LogPanel: React.FC<{ hook: ReturnType<typeof useRobotSystem> }> = ({
-  hook,
-}) => {
+const LogPanel = () => {
+  const robotContext = useContext(RobotSystemContext);
+
   return (
-    <TabsContent value="logs" className="overflow-y-scroll scrollbar-hide px-3">
-      <div className="space-y-2 ">
-          {hook.activityLogs.slice(0, 15).map((log) => {
+    <TabsContent
+      value="logs"
+      className="overflow-y-scroll scrollbar-hide py-4 space-y-4"
+    >
+      <Card className="bg-white dark:bg-slate-800/50 border-gray-200 dark:border-slate-700/50">
+        <CardHeader>
+          <CardTitle className="text-sm text-gray-900 dark:text-gray-100 flex items-center">
+            <Activity className="w-4 h-4 mr-2" />
+            Recent Logs
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {robotContext?.activityLogs.slice(0, 15).map((log) => {
             const config = getPriorityConfig(log.priority);
             return (
               <div
                 key={log.id}
-                className="p-3 dark:dark:bg-slate-800/30 rounded-lg border dark:border-slate-700/50"
+                className="p-3 bg-gray-50 dark:bg-slate-800/30 rounded-lg border border-gray-200 dark:border-slate-700/50"
               >
                 <div className="flex items-center space-x-2 mb-1">
                   <div className={`w-2 h-2 rounded-full ${config.color}`} />
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-gray-500 dark:text-gray-400">
                     {formatDateTime(log.timestamp)}
                   </span>
                 </div>
-                <p className="text-sm">{log.activity}</p>
-                <div className="flex items-center justify-between mt-1">
-                  <span className="text-xs text-slate-400">{log.robotId}</span>
-                  <span className="text-xs text-slate-400">{log.location}</span>
+                <p className="text-sm text-gray-900 dark:text-gray-100">
+                  {log.activity}
+                </p>
+                <div className="flex items-center justify-between mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  <span>{log.robotId}</span>
+                  <span>{log.location}</span>
                 </div>
               </div>
             );
           })}
-        </div>
+          {robotContext?.activityLogs.length === 0 && (
+            <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+              No logs available
+            </p>
+          )}
+        </CardContent>
+      </Card>
     </TabsContent>
   );
 };

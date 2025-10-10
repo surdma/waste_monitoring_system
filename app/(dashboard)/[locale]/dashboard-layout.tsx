@@ -18,17 +18,13 @@ export default function DashboardLayout({
   children: React.ReactNode;
   defaultOpen: boolean;
 }) {
- 
-  const { data: overview_metrics } = useQuery({
-    queryKey: ["performance"],
-    queryFn: fetchPerformance,
-  });
-
-  const { setRobot, robot } = useRobotStore();
-
   const ws = useWebSocket();
 
- 
+
+
+  const {  robot } = useRobotStore();
+
+  
   if (!robot) return <Loading />;
 
   return (

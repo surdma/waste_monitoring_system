@@ -11,7 +11,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { initialWards } from "@/constants/data";
-import useRobotSystem from "@/hooks/use-robot-system";
+import { RobotSystemContext } from "@/contexts/RobotSystemContext";
 import { useRouter } from "@/i18n/navigation";
 import { WardData } from "@/interfaces";
 import { useRobotStore } from "@/stores/useRobotStore";
@@ -21,6 +21,7 @@ import { getTranslation } from "@/utils/formatters";
 import { FileText, HospitalIcon, MonitorIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
+import { useContext } from "react";
 
 
 
@@ -75,7 +76,8 @@ const trends = [
 export default function Overview() {
   const translate = useTranslations("Dashboard");
 
-  const robotSystem = useRobotSystem();
+
+  const robotContext = useContext(RobotSystemContext);
 
   const { robot } = useRobotStore();
 
@@ -102,7 +104,7 @@ export default function Overview() {
               {`${translate("kpi_title")}`}
             </h3>
 
-            <MetricSection metrics={robotSystem.overview_metrics} />
+            <MetricSection metrics={robotContext?.overview_metrics || []} />
           </motion.div>
 
           <motion.div
@@ -154,7 +156,7 @@ export default function Overview() {
                       activity_value = "-";
                       break;
                     case 3:
-                      activity_value = getTranslation(robot.status, translate);
+                      activity_value = getTranslation(robot.mode, translate);
                       break;
 
                     default:

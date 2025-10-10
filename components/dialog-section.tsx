@@ -9,7 +9,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { Calendar, CheckCircle, ArrowUpCircle, MapPin } from "lucide-react";
 
-import useRobotSystem from "@/hooks/use-robot-system";
 
 import {
   Dialog,
@@ -33,12 +32,12 @@ import { formatTime, formatDateTime } from "@/utils/formatters";
 import { useUserStore } from "@/stores/userStore";
 import { useSettingStore } from "@/stores/useSettingStore";
 import { useRobotStore } from "@/stores/useRobotStore";
+import { useContext } from "react";
+import { RobotSystemContext } from "@/contexts/RobotSystemContext";
 
 const DiaglogSection: React.FC = () => {
   const { user } = useUserStore();
-
-  const robotSystem = useRobotSystem();
-
+  const robotContext = useContext(RobotSystemContext)!;
   const { robot, updateRobot } = useRobotStore();
 
   const {
@@ -52,20 +51,20 @@ const DiaglogSection: React.FC = () => {
 
   //
 
-  const alertDetailsOpen = robotSystem.alertDetailsOpen;
-  const selectedAlert = robotSystem.selectedAlert;
-  const wards = robotSystem.wards;
-  const activityLogs = robotSystem.activityLogs;
+  const alertDetailsOpen = robotContext?.alertDetailsOpen;
+  const selectedAlert = robotContext?.selectedAlert;
+  const wards = robotContext?.wards || [];
+  const activityLogs = robotContext?.activityLogs || [];
 
   //
 
-  const setAlertDetailsOpen = robotSystem.setAlertDetailsOpen;
-  const setWards = robotSystem.setWards;
+  const setAlertDetailsOpen = robotContext?.setAlertDetailsOpen;
+  const setWards = robotContext?.setWards;
 
   //
   if (!robot) return null;
 
-  const statusConfig = getStatusConfig(robot.status);
+  const statusConfig = getStatusConfig(robot.mode);
   const StatusIcon = statusConfig.icon;
 
   return (
@@ -93,7 +92,7 @@ const DiaglogSection: React.FC = () => {
                       className={`bg-gradient-to-r ${statusConfig.color}  mt-1`}
                     >
                       <StatusIcon className="w-4 h-4 mr-1" />
-                      {robot?.status}
+                      {robot?.mode}
                     </Badge>
                   </div>
                   <div className="dark:bg-slate-800/50 rounded-xl p-4 border dark:border-slate-700">
@@ -105,7 +104,7 @@ const DiaglogSection: React.FC = () => {
                   <div className="dark:bg-slate-800/50 rounded-xl p-4 border dark:border-slate-700">
                     <Label className="text-sm font-medium ">Efficiency</Label>
                     <p className="text-xl font-bold text-emerald-400">
-                      {robot?.efficiency.toFixed(1)}%
+                      {robot?.efficiency}%
                     </p>
                   </div>
                 </div>
@@ -128,7 +127,7 @@ const DiaglogSection: React.FC = () => {
                         <div>
                           <span className="text-slate-400">Temperature: </span>
                           <span className="font-medium ">
-                            {robot?.temperature.toFixed(2)}°C
+                            {robot?.temperature}°C
                           </span>
                         </div>
 
@@ -289,9 +288,9 @@ const DiaglogSection: React.FC = () => {
                     </Label>
                     <Input
                       type="number"
-                      value={robotSystem.stuckDuration}
+                      value={robotContext?.stuckDuration}
                       onChange={(e) =>
-                        robotSystem.setStuckDuration(Number(e.target.value))
+                        robotContext.setStuckDuration(Number(e.target.value))
                       }
                       min="1"
                       max="30"
@@ -449,7 +448,7 @@ const DiaglogSection: React.FC = () => {
                       <Button
                         variant="outline"
                         onClick={() => {
-                          robotSystem.handleMarkAlertResolved(selectedAlert.id);
+                          robotContext.handleMarkAlertResolved(selectedAlert.id);
                           setAlertDetailsOpen(false);
                         }}
                         className="dark:bg-slate-800/50 border-slate-600 "
@@ -460,7 +459,7 @@ const DiaglogSection: React.FC = () => {
                     )}
                     <Button
                       onClick={() => {
-                        robotSystem.handleMarkAlertResolved(selectedAlert.id);
+                        robotContext.handleMarkAlertResolved(selectedAlert.id);
                         setAlertDetailsOpen(false);
                       }}
                       className="bg-gradient-to-r from-green-600 to-emerald-600 "
