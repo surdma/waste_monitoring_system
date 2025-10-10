@@ -27,6 +27,7 @@ import ControlPanel from "./ControlPanel";
 import { useContext, useState } from "react";
 import { RobotSystemContext } from "@/contexts/RobotSystemContext";
 import { WebSocketContext } from "@/contexts/WebSocketContext";
+import { useRobotStore } from "@/stores/useRobotStore";
 
 const rightSideBar = [
   {
@@ -50,8 +51,7 @@ const RobotConfigSideBar: React.FC = () => {
   const userHook = useUser();
   const { isMobileMenuOpen, setMobileMenu } = useSettingStore();
   const ws = useContext(WebSocketContext);
-  const robotContext = useContext(RobotSystemContext);
-  const robot = robotContext?.robot;
+  const {robot} = useRobotStore();
 
   const [isStatusExpanded, setIsStatusExpanded] = useState(true);
 

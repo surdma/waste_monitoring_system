@@ -79,8 +79,9 @@ const useWebSocket = (options: UseWebSocketOptions = {}) => {
             addAlert(newAlert);
           } else if (payload.type === "robot_state") {
             const robot = payload.data as RobotData;
-            console.log("robot", robot);
+           
             setRobot(robot);
+            //  console.log({robot});
           } else if (payload.image) {
              // Handle image frame: convert hex to base64 for img src
             const hex = payload.image;
