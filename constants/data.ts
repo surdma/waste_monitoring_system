@@ -17,7 +17,8 @@ import {
 export const initialRobotFleet: RobotData = {
   id: "RBT-001",
   name: "MediBot Alpha",
-  status: "Active",
+  mode: "Active",
+  connection_status:"Offline",
   battery_level: 87,
   batteryThreshold:32,
   current_task: "Waste Collection - Ward A",
