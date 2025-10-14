@@ -315,6 +315,12 @@
     "waste_collection_in_ward_a": "Waste Collection - Ward A",
     "waste_collection_in_ward_b": "Waste Collection - Ward B",
     "waste_collection_in_ward_c": "Waste Collection - Ward C",
-    "none":"None"
+    "none":"None",
+    "battery": "Battery",
+    "dashboard": "Dashboard",
+    "signal":"Signal",
+    "strong_connection": "Strong Connection",
+    "distance":"Distance",
+    "today_s_journey":"Today's journey"
   }
 }

@@ -139,13 +139,13 @@ function WardContent({ ward }: { ward: string }) {
     {
       id: 0,
       title: "Waste Level",
-      value: avgWasteLevel,
+      value: avgWasteLevel.toFixed(1),
       status: current_ward.status || "Empty",
     },
     {
       id: 1,
       title: "Air Quality Index",
-      value: avgAirQuality,
+      value: avgAirQuality.toFixed(1),
       status: currentAirQuality?.status || "Unknown",
     },
     {
@@ -165,7 +165,7 @@ function WardContent({ ward }: { ward: string }) {
     {
       id: 4,
       title: "Collection Priority",
-      value: avgWasteLevel,
+      value: avgWasteLevel.toFixed(0),
       status: getCollectionPriority(avgWasteLevel),
     },
   ];

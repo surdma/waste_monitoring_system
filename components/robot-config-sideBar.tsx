@@ -53,6 +53,8 @@ const RobotConfigSideBar: React.FC = () => {
   const ws = useContext(WebSocketContext);
   const {robot} = useRobotStore();
 
+  const connection_status = robot?.connection_status === "Online";
+
   const [isStatusExpanded, setIsStatusExpanded] = useState(true);
 
   return (
@@ -98,17 +100,17 @@ const RobotConfigSideBar: React.FC = () => {
                   </span>
                   <Badge
                     variant={
-                      robot?.connection_status === "Online"
+                     connection_status
                         ? "default"
                         : "destructive"
                     }
                     className={
-                      robot?.connection_status === "Online"
+                     connection_status
                         ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400"
                         : "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400"
                     }
                   >
-                    {robot?.connection_status === "Online"
+                    {connection_status
                       ? "Online"
                       : "Offline"}
                   </Badge>

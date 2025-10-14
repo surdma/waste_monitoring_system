@@ -63,7 +63,6 @@ export default function RobotPage() {
 
   const { setRobotDetailsOpen } = useSettingStore();
 
-  if (!robot) return <Loading />;
 
   console.log(robot);
 
@@ -71,41 +70,41 @@ export default function RobotPage() {
     {
       id: 0,
       title: "Battery",
-      value: robot.battery_level,
+      value: robot?.battery_level || 0,
       status: "Status",
     },
     {
       id: 1,
       title: "Efficiency",
       caption: "+2.3% from yesterday",
-      value: robot.efficiency,
+      value: robot?.efficiency || 0,
     },
     {
       id: 2,
       title: "Signal",
       caption: "Strong connection",
-      value: robot.signal_strength,
+      value: robot?.signal_strength || 0,
     },
     {
       id: 3,
       title: "Distance",
       caption: "Today's journey",
-      value: robot.total_distance,
+      value: robot?.total_distance || 0,
     },
   ];
 
   return (
     <main className="flex-1 h-[calc(100vh-4rem)] flex flex-col min-w-0">
       <PageHeader
-        title={robot.name}
+        title={robot?.name || "Unknown"}
         assest={{
           Icon: PlayCircle,
           PopIcon: Signal,
           color: "emerald-500",
         }}
-        caption={`${robot.id} • ${robot.current_task}`}
-        location={robot.current_ward}
-        timestamp={`Updated ${formatTime(robot.last_update)}`}
+        caption={`${robot?.id} • ${robot?.current_task}`}
+        location={robot?.current_ward}
+        timestamp={`Updated ${formatTime(robot?.last_update || Date())}`}
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center  space-x-3 space-y-3 sm:space-y-0">
           <Tabs
@@ -137,11 +136,11 @@ export default function RobotPage() {
         </div>
       </PageHeader>
 
-      <MetricSection metrics={quick_metrics} />
+      {/* <MetricSection metrics={quick_metrics} /> */}
 
       <div className="flex-1 p-6">
         <AnimatePresence mode="wait">
-          {viewMode === "3D" && <Robot3DView robot={robot} />}
+          {viewMode === "3D" && <Robot3DView />}
 
           {viewMode === "Camera" && (
             <CameraSection />
@@ -191,7 +190,8 @@ const MapSection: React.FC = () => {
   );
 };
 
-const Robot3DView: React.FC<{ robot: RobotData }> = ({ robot }) => {
+const Robot3DView= () => {
+  const {robot} = useRobotStore();
   return (
   <Suspense fallback={<Loading />}>
      <motion.div
@@ -242,8 +242,8 @@ const Robot3DView: React.FC<{ robot: RobotData }> = ({ robot }) => {
                     }}
                     className="absolute w-6 h-6 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center shadow-lg"
                     style={{
-                      left: robot.position.x,
-                      top: robot.position.y,
+                      left: robot?.position?.x || 0,
+                      top: robot?.position?.y || 0,
                     }}
                   >
                     <Bot className="w-3 h-3 " />

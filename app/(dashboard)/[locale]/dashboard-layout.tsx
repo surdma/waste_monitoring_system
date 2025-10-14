@@ -10,6 +10,7 @@ import RobotConfigSideBar from "@/components/robot-config-sideBar";
 import Loading from "@/components/loading";
 import useWebSocket from "@/hooks/useWebSocket";
 import { WebSocketContext } from "@/contexts/WebSocketContext";
+import { AppSidebar } from "@/components/app-sidebar";
 
 export default function DashboardLayout({
   children,

@@ -26,6 +26,7 @@ import { useContext, useState, FC, JSX } from "react";
 import { WebSocketContext } from "@/contexts/WebSocketContext";
 import { RobotSystemContext } from "@/contexts/RobotSystemContext";
 import { AnimatePresence, motion } from "motion/react";
+import { useRobotStore } from "@/stores/useRobotStore";
 
 type Control = {
   name: string;
@@ -41,8 +42,12 @@ type CommandMessage = {
 const ControlPanel: FC = () => {
   const ws = useContext(WebSocketContext);
   const robotContext = useContext(RobotSystemContext);
-  const robot = robotContext?.robot;
+  const {robot} = useRobotStore();
   const { user } = useUserStore();
+
+
+  const connection_status = robot?.connection_status === "Offline";
+
   const { setEditSettingsOpen, setMaintenanceOpen } = useSettingStore();
 
   const [emergencyStop, setEmergencyStop] = useState(false);
@@ -116,6 +121,7 @@ const ControlPanel: FC = () => {
     <Button
       key={control.command}
       size="default"
+      disabled={connection_status}
       variant={
         control.command === "stop" ||
         control.command === "pause" ||
@@ -129,7 +135,7 @@ const ControlPanel: FC = () => {
          control.command === "dispose"
           ? "bg-red-500 text-white border-red-600 hover:bg-red-600 dark:bg-red-600 dark:text-white dark:border-red-700 dark:hover:bg-red-700"
           : "bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600 dark:bg-emerald-600 dark:text-white dark:border-emerald-700 dark:hover:bg-emerald-700"
-      } disabled:opacity-50 disabled:cursor-not-allowed`}
+      } disabled:opacity-20 disabled:cursor-not-allowed`}
       onClick={() =>
         handleSendCommand(
           control.command,
@@ -319,6 +325,7 @@ const ControlPanel: FC = () => {
             <Button
               size="default"
               variant="outline"
+              disabled={connection_status}
               onClick={() => setEditSettingsOpen(true)}
               className="w-full border-gray-300 dark:border-slate-600 hover:bg-gray-100 dark:hover:bg-slate-700/50 text-gray-900 dark:text-gray-100 justify-start"
             >
