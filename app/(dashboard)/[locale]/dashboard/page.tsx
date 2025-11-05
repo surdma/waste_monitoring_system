@@ -23,8 +23,6 @@ import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useContext } from "react";
 
-
-
 const robot_activities = [
   {
     id: 0,
@@ -76,10 +74,20 @@ const trends = [
 export default function Overview() {
   const translate = useTranslations("Dashboard");
 
-
   const robotContext = useContext(RobotSystemContext);
 
   const { robot } = useRobotStore();
+
+  const average_fill_level = robotContext?.wards.reduce(
+    (acc, ward) => acc + ward.fill_level,
+    0
+  );
+  // average fill level across all wards converted to percentage
+
+  const avg_fill_level =
+    robotContext && robotContext.wards.length > 0
+      ? average_fill_level! / robotContext.wards.length
+      : 0;
 
   return (
     <>
@@ -120,12 +128,12 @@ export default function Overview() {
               <div className="flex flex-col space-y-2">
                 <div className="flex justify-between text-base">
                   <span>{`${translate("average_fill_level")}`}</span>
-                  <span>75%</span>
+                  <span>{`${avg_fill_level}%`}</span>
                 </div>
                 <div className="w-full bg-slate-700 rounded-full h-2">
                   <motion.div
                     initial={{ width: 0 }}
-                    animate={{ width: `${75}%` }}
+                    animate={{ width: `${avg_fill_level}%` }}
                     transition={{ duration: 1, ease: "easeOut" }}
                     className={`h-2 rounded-full transition-all duration-1000 bg-${getStatusColor(
                       "good"

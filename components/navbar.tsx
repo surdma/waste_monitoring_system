@@ -1,14 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  Bot,
-  LanguagesIcon,
-  Moon,
-  LogOut,
-  User,
-  Settings,
-} from "lucide-react";
+import { Bot, LanguagesIcon, Moon, LogOut, User, Settings } from "lucide-react";
 
 import { navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -97,7 +90,7 @@ export default function Navbar() {
     });
   };
 
-  const headerWidth = useSidebar().open ? "sm:pr-[17rem]" : "sm:pr-[1rem]";
+  const headerWidth = useSidebar().open ? "sm:pr-[1rem]" : "sm:pr-[17rem]";
 
   return (
     <motion.header
@@ -206,7 +199,9 @@ export default function Navbar() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Avatar className="cursor-pointer">
-                  <AvatarImage src={user?.avatar_url || "https://github.com/shadcn.png"} />
+                  <AvatarImage
+                    src={user?.avatar_url || "https://github.com/shadcn.png"}
+                  />
                   <AvatarFallback className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-sm font-semibold">
                     {getUserInitials()}
                   </AvatarFallback>
@@ -236,7 +231,10 @@ export default function Navbar() {
                   <span>{translate("settings")}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+                <DropdownMenuItem
+                  onClick={handleLogout}
+                  className="text-red-600"
+                >
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>{translate("log_out")}</span>
                 </DropdownMenuItem>
