@@ -18,9 +18,9 @@ export const initialRobotFleet: RobotData = {
   id: "RBT-001",
   name: "MediBot Alpha",
   mode: "Active",
-  connection_status:"Offline",
+  connection_status: "Offline",
   battery_level: 87,
-  batteryThreshold:32,
+  batteryThreshold: 32,
   current_task: "Waste Collection - Ward A",
   last_update: new Date(),
   current_ward: "Ward A",
@@ -144,7 +144,7 @@ export const initialWards: WardData[] = [
     collection_priority: "Medium",
     priority_score: 55,
     location: initialRobotFleet.current_ward,
-    fill_level: 65,
+    fill_level: 1,
     last_emptied: new Date(Date.now() - 14400000),
     last_update: new Date(Date.now() - 1800000),
     status: "Medium",
@@ -164,7 +164,7 @@ export const initialWards: WardData[] = [
     collection_priority: "Low",
     priority_score: 35,
     location: initialRobotFleet.current_ward,
-    fill_level: 45,
+    fill_level: 1,
     last_emptied: new Date(Date.now() - 7200000),
     last_update: new Date(Date.now() - 3600000),
     status: "Low",
@@ -184,7 +184,7 @@ export const initialWards: WardData[] = [
     collection_priority: "High",
     priority_score: 78,
     location: initialRobotFleet.current_ward,
-    fill_level: 78,
+    fill_level: 1,
     last_emptied: new Date(Date.now() - 10800000),
     last_update: new Date(Date.now() - 900000),
     status: "High",
@@ -196,7 +196,6 @@ export const initialWards: WardData[] = [
     last_maintenance: new Date(Date.now() - 21300000),
   },
 ];
-
 
 //  gas pollutant concentration
 export const initialAirQuality: AirQualityData[] = [
