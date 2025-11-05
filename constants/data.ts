@@ -137,7 +137,7 @@ export const initialRobotAlerts: AlertItem[] = [
 export const initialWards: WardData[] = [
   {
     id: "WARD-A",
-    name: "Ward A - General Medicine",
+    name: "Ward A",
     capacity: 30,
     last_inspection: new Date(Date.now() - 3600000),
     bin_id: "BIN-A1",
@@ -157,7 +157,7 @@ export const initialWards: WardData[] = [
   },
   {
     id: "WARD-B",
-    name: "Ward B - Surgery",
+    name: "Ward B",
     capacity: 25,
     last_inspection: new Date(Date.now() - 7200000),
     bin_id: "BIN-B1",
