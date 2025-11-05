@@ -31,6 +31,7 @@ import { useRobotStore } from "@/stores/useRobotStore";
 import Loading from "@/components/loading";
 import { RobotSystemContext } from "@/contexts/RobotSystemContext";
 import CameraSection from "@/components/camera-section";
+import { useTranslations } from "next-intl";
 
 const viewports: RobotViewPort[] = [
   {
@@ -57,6 +58,7 @@ export default function RobotPage() {
 }
 
  function RobotPageContent() {
+  const translate = useTranslations("Dashboard");
   const [viewMode, setViewMode] = useState<ViewMode>("3D");
   const robotContext = useContext(RobotSystemContext);
   const { robot } = useRobotStore();
@@ -76,19 +78,19 @@ export default function RobotPage() {
     {
       id: 1,
       title: "Efficiency",
-      caption: "+2.3% from yesterday",
+      caption: translate("from_yesterday"),
       value: robot?.efficiency || 0,
     },
     {
       id: 2,
       title: "Signal",
-      caption: "Strong connection",
+      caption: translate("strong_connection"),
       value: robot?.signal_strength || 0,
     },
     {
       id: 3,
       title: "Distance",
-      caption: "Today's journey",
+      caption: translate("todays_journey"),
       value: robot?.total_distance || 0,
     },
   ];
@@ -131,7 +133,7 @@ export default function RobotPage() {
             className=""
           >
             <Eye className="w-4 h-4 mr-2" />
-            Details
+            {translate("details")}
           </Button>
         </div>
       </PageHeader>
@@ -155,8 +157,9 @@ export default function RobotPage() {
 
 
 const MapSection: React.FC = () => {
+  const translate = useTranslations("Dashboard");
   return (
-   <Suspense fallback={<Loading />}>
+  <Suspense fallback={<Loading />}>
      <motion.div
       key="map"
       initial={{ opacity: 0, scale: 0.95 }}
@@ -168,7 +171,7 @@ const MapSection: React.FC = () => {
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
             <Map className="w-5 h-5" />
-            <span>Navigation Map</span>
+            <span>{translate("navigation_map")}</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="h-full flex justify-center items-center">
@@ -176,7 +179,7 @@ const MapSection: React.FC = () => {
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center text-slate-500">
                 <Map className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                <p className="text-lg font-medium">Interactive Hospital Map</p>
+                <p className="text-lg font-medium">{translate("interactive_hospital_map")}</p>
                 <p className="text-sm text-slate-600">
                   Real-time robot tracking and route optimization
                 </p>
@@ -192,6 +195,7 @@ const MapSection: React.FC = () => {
 
 const Robot3DView= () => {
   const {robot} = useRobotStore();
+  const translate = useTranslations("Dashboard");
   return (
   <Suspense fallback={<Loading />}>
      <motion.div
@@ -205,7 +209,7 @@ const Robot3DView= () => {
         <CardHeader>
           <CardTitle className="flex items-center space-x-2 ">
             <Building2 className="w-5 h-5" />
-            <span>MediBot 3D Hardware</span>
+            <span>{translate("medibot_3d_hardware")}</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="h-full flex justify-center items-center">
@@ -217,16 +221,16 @@ const Robot3DView= () => {
                 <div className="w-96 h-64 border-2 border-slate-600 rounded-lg  backdrop-blur relative">
                   {/* Rooms */}
                   <div className="absolute top-4 left-4 w-16 h-12 border border-slate-500 rounded ">
-                    <span className="text-xs text-slate-400 p-1">Ward A</span>
+                    <span className="text-xs text-slate-400 p-1">{translate("ward_a")}</span>
                   </div>
                   <div className="absolute top-4 right-4 w-16 h-12 border border-slate-500 rounded ">
-                    <span className="text-xs text-slate-400 p-1">Ward B</span>
+                    <span className="text-xs text-slate-400 p-1">{translate("ward_b")}</span>
                   </div>
                   <div className="absolute bottom-4 left-4 w-16 h-12 border border-slate-500 rounded ">
-                    <span className="text-xs text-slate-400 p-1">ICU</span>
+                    <span className="text-xs text-slate-400 p-1">{translate("icu")}</span>
                   </div>
                   <div className="absolute bottom-4 right-4 w-16 h-12 border border-slate-500 rounded ">
-                    <span className="text-xs text-slate-400 p-1">Surgery</span>
+                    <span className="text-xs text-slate-400 p-1">{translate("surgery")}</span>
                   </div>
 
                   {/* Robot Position */}
@@ -267,15 +271,15 @@ const Robot3DView= () => {
                 <div className="absolute -bottom-16 left-0 right-0 flex justify-center space-x-6 text-xs text-slate-400">
                   <div className="flex items-center space-x-2">
                     <div className="w-3 h-3 bg-blue-500 rounded-full" />
-                    <span>Current Robot</span>
+                    <span>{translate("current_robot")}</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <div className="w-3 h-3 border border-slate-500 rounded" />
-                    <span>Rooms</span>
+                    <span>{translate("rooms")}</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <div className="w-8 h-0.5 bg-blue-500/30" />
-                    <span>Path</span>
+                    <span>{translate("path")}</span>
                   </div>
                 </div>
               </div>

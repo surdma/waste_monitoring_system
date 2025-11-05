@@ -17,7 +17,6 @@ interface Trend {
   previous: number;
 }
 
-
 export interface RobotData {
   id: string;
   name: string;
@@ -117,7 +116,6 @@ export interface BinData {
   waste_level_percent: number;
 }
 
-
 export interface AirQualityData {
   id: string;
   wardId: string;
@@ -157,7 +155,7 @@ export interface StatusConfig {
   color: string;
   textColor: string;
   bgColor: string;
-   
+
   icon: any;
   pulse: boolean;
 }
@@ -189,7 +187,11 @@ export interface User {
   full_name?: string;
   role?: UserRole;
   email?: string;
+  avatar_url?: string;
   fcmToken?: string;
+  phone?: string;
+  department?: string;
+  bio?: string;
 }
 
 export interface Metric {

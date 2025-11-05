@@ -27,6 +27,7 @@ import { WebSocketContext } from "@/contexts/WebSocketContext";
 import { RobotSystemContext } from "@/contexts/RobotSystemContext";
 import { AnimatePresence, motion } from "motion/react";
 import { useRobotStore } from "@/stores/useRobotStore";
+import { useTranslations } from "next-intl";
 
 type Control = {
   name: string;
@@ -41,6 +42,8 @@ type CommandMessage = {
 
 const ControlPanel: FC = () => {
   const ws = useContext(WebSocketContext);
+    const translate = useTranslations("Dashboard");
+
   const robotContext = useContext(RobotSystemContext);
   const {robot} = useRobotStore();
   const { user } = useUserStore();
@@ -58,32 +61,32 @@ const ControlPanel: FC = () => {
 
   const MOVEMENT_CONTROLS: Control[] = [
     {
-      name: "Forward",
+      name: translate("forward"),
       command: "forward",
       icon: <ArrowUp className="w-4 h-4" />,
     },
     {
-      name: "Reverse",
+      name: translate("reverse"),
       command: "reverse",
       icon: <ArrowDown className="w-4 h-4" />,
     },
-    { name: "Left", command: "left", icon: <ArrowLeft className="w-4 h-4" /> },
+    { name: translate("left"), command: "left", icon: <ArrowLeft className="w-4 h-4" /> },
     {
-      name: "Right",
+      name: translate("right"),
       command: "right",
       icon: <ArrowRight className="w-4 h-4" />,
     },
-    { name: "Stop", command: "stop", icon: <Power className="w-4 h-4" /> },
+    { name: translate("stop"), command: "stop", icon: <Power className="w-4 h-4" /> },
   ];
 
   const SPEED_CONTROLS: Control[] = [
     {
-      name: "Accelerate",
+      name: translate("accelerate"),
       command: "speed_up",
       icon: <ArrowUp className="w-4 h-4" />,
     },
     {
-      name: "Decelerate",
+      name: translate("decelerate"),
       command: "speed_down",
       icon: <ArrowDown className="w-4 h-4" />,
     },
@@ -92,7 +95,7 @@ const ControlPanel: FC = () => {
   
   const WASTE_CONTROLS: Control[] = [
     {
-      name: "Dispose",
+      name: translate("dispose"),
       command: "dispose",
       icon: <RotateCw className="w-4 h-4" />,
     },
@@ -100,12 +103,12 @@ const ControlPanel: FC = () => {
 
   const SENSOR_CONTROLS: Control[] = [
     {
-      name: "Scan",
+      name: translate("scan"),
       command: "scan_sensors",
       icon: <Scan className="w-4 h-4" />,
     },
     {
-      name: "Capture",
+      name: translate("capture"),
       command: "capture_photo",
       icon: <Camera className="w-4 h-4" />,
     },
@@ -163,7 +166,7 @@ const ControlPanel: FC = () => {
           onClick={() => setIsNavigationOpen(!isNavigationOpen)}
         >
           <CardTitle className="text-sm text-gray-900 dark:text-gray-100 flex items-center justify-between">
-            <span>Navigation Controls</span>
+            <span>{translate("navigation_controls")}</span>
             {isNavigationOpen ? (
               <ChevronUp className="w-4 h-4" />
             ) : (
@@ -219,7 +222,7 @@ const ControlPanel: FC = () => {
           onClick={() => setIsSpeedOpen(!isSpeedOpen)}
         >
           <CardTitle className="text-sm text-gray-900 dark:text-gray-100 flex items-center justify-between">
-            <span>Speed Controls</span>
+            <span>{translate("speed_controls")}</span>
             {isSpeedOpen ? (
               <ChevronUp className="w-4 h-4" />
             ) : (
@@ -253,7 +256,7 @@ const ControlPanel: FC = () => {
           onClick={() => setIsWasteOpen(!isWasteOpen)}
         >
           <CardTitle className="text-sm text-gray-900 dark:text-gray-100 flex items-center justify-between">
-            <span>Waste Management</span>
+            <span>{translate("waste_management")}</span>
             {isWasteOpen ? (
               <ChevronUp className="w-4 h-4" />
             ) : (
@@ -286,7 +289,7 @@ const ControlPanel: FC = () => {
           onClick={() => setIsSensorOpen(!isSensorOpen)}
         >
           <CardTitle className="text-sm text-gray-900 dark:text-gray-100 flex items-center justify-between">
-            <span>Sensors & Camera</span>
+            <span>{translate("sensors_camera")}</span>
             {isSensorOpen ? (
               <ChevronUp className="w-4 h-4" />
             ) : (
@@ -318,7 +321,7 @@ const ControlPanel: FC = () => {
         <Card className="bg-white dark:bg-slate-800/50 border-gray-200 dark:border-slate-700/50">
           <CardHeader>
             <CardTitle className="text-sm text-gray-900 dark:text-gray-100">
-              Admin Actions
+              {translate("admin_actions")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -330,7 +333,7 @@ const ControlPanel: FC = () => {
               className="w-full border-gray-300 dark:border-slate-600 hover:bg-gray-100 dark:hover:bg-slate-700/50 text-gray-900 dark:text-gray-100 justify-start"
             >
               <Settings className="w-4 h-4 mr-2" />
-              Configure Robot
+              {translate("configure_robot")}
             </Button>
             <Button
               size="default"
@@ -339,7 +342,7 @@ const ControlPanel: FC = () => {
               className="w-full border-gray-300 dark:border-slate-600 hover:bg-gray-100 dark:hover:bg-slate-700/50 text-gray-900 dark:text-gray-100 justify-start"
             >
               <Wrench className="w-4 h-4 mr-2" />
-              Schedule Maintenance
+              {translate("schedule_maintenance")}
             </Button>
             <Button
               size="default"
@@ -349,11 +352,11 @@ const ControlPanel: FC = () => {
               disabled={emergencyStop || !ws?.isConnected}
             >
               <RefreshCw className="w-4 h-4 mr-2" />
-              Restart Robot
+              {translate("restart_robot")}
             </Button>
             <div className="flex items-center justify-between p-2 bg-gray-50 dark:bg-slate-800/50 rounded-lg">
               <span className="text-xs text-gray-600 dark:text-gray-600">
-                Emergency Stop
+                {translate("emergency_stop")}
               </span>
               <Switch
                 checked={emergencyStop}

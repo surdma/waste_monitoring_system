@@ -27,27 +27,29 @@ import ControlPanel from "./ControlPanel";
 import { useContext, useState } from "react";
 import { RobotSystemContext } from "@/contexts/RobotSystemContext";
 import { WebSocketContext } from "@/contexts/WebSocketContext";
+import { useTranslations } from "next-intl";
 import { useRobotStore } from "@/stores/useRobotStore";
 
 const rightSideBar = [
   {
-    title: "Control",
+    title: "control",
     value: "controls",
     icon: Settings,
   },
   {
-    title: "Alerts",
+    title: "alerts",
     value: "alerts",
     icon: BellDot,
   },
   {
-    title: "Logs",
+    title: "logs",
     value: "logs",
     icon: Activity,
   },
 ];
 
 const RobotConfigSideBar: React.FC = () => {
+  const translate = useTranslations("Dashboard");
   const userHook = useUser();
   const { isMobileMenuOpen, setMobileMenu } = useSettingStore();
   const ws = useContext(WebSocketContext);
@@ -176,7 +178,7 @@ const RobotConfigSideBar: React.FC = () => {
                     onClick={() => ws?.reconnect()}
                   >
                     <RefreshCw className="w-4 h-4 mr-2" />
-                    Reconnect
+                    {translate("reconnect")}
                   </Button>
                 )}
               </CardContent>
@@ -196,7 +198,7 @@ const RobotConfigSideBar: React.FC = () => {
                 className="flex items-center rounded-t-lg px-4 py-2 text-gray-900 dark:text-gray-100 data-[state=active]:bg-blue-100 data-[state=active]:text-blue-700 dark:data-[state=active]:bg-blue-500/20 dark:data-[state=active]:text-blue-400 border-b-2 border-transparent data-[state=active]:border-blue-500"
               >
                 <ActionIcon className="w-4 h-4 mr-1" />
-                {item.title}
+                {translate(item.title)}
               </TabsTrigger>
             );
           })}

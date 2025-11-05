@@ -1,5 +1,6 @@
 "use client";
 import { Suspense, useContext } from "react";
+import { useTranslations } from "next-intl";
 
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,7 @@ export default function WardPage() {
 }
 
 function WardContent({ ward }: { ward: string }) {
+  const translate = useTranslations("Dashboard");
   // const realtime = useContext(RealtimeContext);
 
   const bin_id = "BIN-001";
@@ -138,33 +140,33 @@ function WardContent({ ward }: { ward: string }) {
   const ward_metrics: Metric[] = [
     {
       id: 0,
-      title: "Waste Level",
+      title: translate("waste_level"),
       value: avgWasteLevel.toFixed(1),
-      status: current_ward.status || "Empty",
+      status: current_ward.status || translate("empty"),
     },
     {
       id: 1,
-      title: "Air Quality Index",
+      title: translate("air_quality_index"),
       value: avgAirQuality.toFixed(1),
-      status: currentAirQuality?.status || "Unknown",
+      status: currentAirQuality?.status || translate("unknown"),
     },
     {
       id: 2,
-      title: "Collections",
-      caption: "Completed today",
+      title: translate("collections"),
+      caption: translate("completed_today"),
       value: collections_today,
     },
     {
       id: 3,
-      title: "Active Alerts",
+      title: translate("active_alerts"),
       caption: `${
-        currentAlerts.length === 0 ? "No active alerts" : "Require attention"
+        currentAlerts.length === 0 ? translate("no_active_alerts") : translate("require_attention")
       }`,
       value: currentAlerts.length,
     },
     {
       id: 4,
-      title: "Collection Priority",
+      title: translate("collection_priority"),
       value: avgWasteLevel.toFixed(0),
       status: getCollectionPriority(avgWasteLevel),
     },
@@ -190,14 +192,14 @@ function WardContent({ ward }: { ward: string }) {
           {user.role === "Guest" && (
             <Button onClick={() => setComplaintModalOpen(true)}>
               <MessageSquare className="w-4 h-4 mr-2" />
-              Submit Complaint
+              {translate("submit_complaint")}
             </Button>
           )}
           {(user.role === "Admin" || user.role === "Staff") && (
             <div className="flex flex-col sm:flex-row gap-2.5">
               <Button variant="outline">
                 <Plus className="w-4 h-4 mr-2" />
-                Log Activity
+                {translate("log_activity")}
               </Button>
               <Button onClick={() => setReportModalOpen(true)}>
                 <FileText className="w-4 h-4 mr-2" />

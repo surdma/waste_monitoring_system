@@ -51,7 +51,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>HWAMS</SidebarGroupLabel>
+          <SidebarGroupLabel>{translate("hwams")}</SidebarGroupLabel>
           <SidebarGroupContent className="bg-transparent space-y-4">
             <SidebarMenu >
               {items.map((item) => (

@@ -5,6 +5,9 @@ import {
   Bot,
   LanguagesIcon,
   Moon,
+  LogOut,
+  User,
+  Settings,
 } from "lucide-react";
 
 import { navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
@@ -18,7 +21,7 @@ import { toast } from "sonner";
 
 import { Separator } from "@radix-ui/react-separator";
 import { motion } from "motion/react";
-import { useSidebar } from "./ui/sidebar";
+import { SidebarTrigger, useSidebar } from "./ui/sidebar";
 import {
   Select,
   SelectContent,
@@ -26,10 +29,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useSettingStore } from "@/stores/useSettingStore";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useRobotStore } from "@/stores/useRobotStore";
 import { getTranslation } from "@/utils/formatters";
+import { useUserStore } from "@/stores/userStore";
+import useUser from "@/hooks/use-user";
 
 const locales = [
   { code: "en", name: "English" },
@@ -45,6 +58,8 @@ export default function Navbar() {
   const isDark = theme == "dark";
 
   const { robot } = useRobotStore();
+  const { user } = useUserStore();
+  const { logout } = useUser();
   const translate = useTranslations("Dashboard");
 
   const router = useRouter();
@@ -56,6 +71,25 @@ export default function Navbar() {
 
   const currentLocale = useLocale();
 
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast.success(translate("logged_out_successfully"));
+    } catch (error) {
+      toast.error(translate("failed_to_logout"));
+    }
+  };
+
+  const getUserInitials = () => {
+    if (!user?.full_name) return "U";
+    return user.full_name
+      .split(" ")
+      .map((name) => name[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
+  };
+
   const handleLocaleChange = (newLocale: string) => {
     if (currentLocale === newLocale) return;
     startTransition(() => {
@@ -63,28 +97,23 @@ export default function Navbar() {
     });
   };
 
-  const context = useSidebar();
+  const headerWidth = useSidebar().open ? "sm:pr-[17rem]" : "sm:pr-[1rem]";
 
   return (
     <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      className={`fixed top-0 h-16 backdrop-blur-xl border-b flex items-center justify-between px-6 w-full z-50
-         ${
-        context.open ? "sm:pr-[1rem]" : "sm:pr-6"
-      }
-         `}
+      animate={["hidden", "visible"]}
+      className={`fixed top-0 h-16 backdrop-blur-xl border-b flex items-center justify-between px-6 w-full z-50 ${headerWidth}`}
     >
       <div className="flex items-center space-x-4">
-        {/* <div>
+        <div>
           <SidebarTrigger size={"icon"} />
-        </div> */}
+        </div>
         <div className="flex items-center space-x-3">
           <div className="hidden sm:flex w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg items-center justify-center">
             <Bot className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold">HWAMS</h1>
+            <h1 className="text-lg font-semibold">{translate("hwams")}</h1>
             <p className="text-xs text-slate-400">
               {getTranslation(
                 "Autonomous Waste Activities Monitoring System",
@@ -174,19 +203,45 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center space-x-2">
-            <Avatar
-              className={`rounded-full  ${isMobile && "cursor-pointer"}`}
-              onClick={() => {
-                if (isMobile) {
-                  setMobileMenu(!isMobileMenuOpen);
-                }
-              }}
-            >
-              <AvatarImage src="https://github.com/shadcn.png" className="r" />
-              <AvatarFallback className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-sm font-semibold">
-                CN
-              </AvatarFallback>
-            </Avatar>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Avatar className="cursor-pointer">
+                  <AvatarImage src={user?.avatar_url || "https://github.com/shadcn.png"} />
+                  <AvatarFallback className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-sm font-semibold">
+                    {getUserInitials()}
+                  </AvatarFallback>
+                </Avatar>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">
+                      {user?.full_name || "User"}
+                    </p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {user?.email || ""}
+                    </p>
+                    <p className="text-xs leading-none text-muted-foreground capitalize">
+                      {user?.role || "user"}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <User className="mr-2 h-4 w-4" />
+                  <span>{translate("profile")}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>{translate("settings")}</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout} className="text-red-600">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>{translate("log_out")}</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </div>

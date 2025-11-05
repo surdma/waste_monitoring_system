@@ -11,6 +11,7 @@ import Loading from "@/components/loading";
 import useWebSocket from "@/hooks/useWebSocket";
 import { WebSocketContext } from "@/contexts/WebSocketContext";
 import { AppSidebar } from "@/components/app-sidebar";
+import ProtectedRoute from "@/components/ProtectedRoute";
 
 export default function DashboardLayout({
   children,
@@ -21,28 +22,28 @@ export default function DashboardLayout({
 }) {
   const ws = useWebSocket();
 
-
-
   const {  robot } = useRobotStore();
 
   
   if (!robot) return <Loading />;
 
   return (
-    <SidebarProvider defaultChecked={defaultOpen}>
-      {/* <AppSidebar /> */}
-      <WebSocketContext.Provider value={ws}>
-        <main className="flex w-full min-h-screen">
-          <div className="flex-1 flex w-full flex-col overflow-hidden">
-            <Navbar />
-            <div className="p-2 sm:p-16 flex-1 mt-18 mr-0 sm:mr-80 overflow-hidden">
-              {children}
+    <ProtectedRoute>
+      <SidebarProvider defaultChecked={defaultOpen}>
+        {/* <AppSidebar /> */}
+        <WebSocketContext.Provider value={ws}>
+          <main className="flex w-full min-h-screen">
+            <div className="flex-1 flex w-full flex-col overflow-hidden">
+              <Navbar />
+              <div className="p-2 sm:p-16 flex-1 mt-18 mr-0 sm:mr-80 overflow-hidden">
+                {children}
+              </div>
             </div>
-          </div>
-          <RobotConfigSideBar />
-        </main>
-        <DiaglogSection />
-      </WebSocketContext.Provider>
-    </SidebarProvider>
+            <RobotConfigSideBar />
+          </main>
+          <DiaglogSection />
+        </WebSocketContext.Provider>
+      </SidebarProvider>
+    </ProtectedRoute>
   );
 }

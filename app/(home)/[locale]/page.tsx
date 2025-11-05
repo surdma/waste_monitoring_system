@@ -1,10 +1,12 @@
 "use client";
 
 import { Card, CardAction, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import WasteImage from "@/app/assets/waste.jpg";
 import { AuthSection } from "@/components/auth";
 import { useTranslations } from 'next-intl';
+import { Eye, Headset } from "lucide-react";
 
 
 
@@ -38,16 +40,16 @@ export default function Home() {
                 {t("intro_subtitle_1")}
               </p>
             </CardContent>
-            {/* <CardAction className="font-semibold font-roboto flex space-x-3">
+            <CardAction className="font-semibold font-roboto flex space-x-3">
               <Button variant={"ghost"} className="border border-white hover:bg-black text-[1rem] px-12 py-6">
                 <Eye />
-                <span>Enter Guest Mode</span>
+                <span>{t("enter_guest_mode")}</span>
               </Button>
                <Button variant={"default"}  className=" text-[1rem] px-12 py-6">
                 <Headset />
-                <span>Contact Support</span>
+                <span>{t("contact_support")}</span>
               </Button>
-            </CardAction> */}
+            </CardAction>
           </Card>
         </div>
       </div>

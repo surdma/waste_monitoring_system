@@ -5,8 +5,22 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
+  GoogleAuthProvider,
+  signInWithPopup,
+  sendPasswordResetEmail,
+  signInAnonymously,
+  updatePassword,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
 } from "firebase/auth";
-import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
 import { FirebaseError } from "firebase/app";
 import { ChangeEvent, useState } from "react";
 import { toast } from "sonner";
@@ -25,17 +39,30 @@ interface FormData {
 // Define return type for the hook
 interface UseUserReturn {
   isLoading: boolean;
+  authMode: AUTHMODE;
   formData: FormData;
   handleFormData: (event: ChangeEvent<HTMLInputElement>) => void;
   onLoginUser: () => Promise<void>;
   onRegisterUser: () => Promise<void>;
+  onGoogleLogin: (mode: AUTHMODE) => Promise<void>;
+  onGuestLogin: () => void;
+  handleForgotPassword: () => Promise<void>;
   getUser: (userId: string) => Promise<FormData | null>;
   fetchAllUsers: () => Promise<User[] | null>;
   logout: () => Promise<void>;
+  resetForm: () => void;
+  updateProfile: (userId: string, profileData: Partial<User>) => Promise<void>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<void>;
 }
+
+export type AUTHMODE = "basic_login" | "google_signin" | "google_signup" | "basic_signup" | "guest" | "logout" | "none";
 
 const useUser = (): UseUserReturn => {
   const { setUser, resetUser } = useUserStore();
+  const [authMode, setAuthMode] = useState<AUTHMODE>("none");
 
   const navigate = useRouter();
 
@@ -84,6 +111,7 @@ const useUser = (): UseUserReturn => {
     }
 
     setLoading(true);
+    setAuthMode("basic_login");
     try {
       const userCredential = await signInWithEmailAndPassword(
         auth,
@@ -95,16 +123,16 @@ const useUser = (): UseUserReturn => {
 
       const uid = userCredential.user.uid;
 
-      const access_token = await userCredential.user.getIdToken()
+      const access_token = await userCredential.user.getIdToken();
 
-      console.log({access_token})
+      console.log({ access_token });
 
       const userData = await getUser(uid);
 
       if (userData) {
         setUser({ ...userData, uid: uid });
         toast.success("Login successful.");
-        // navigate.push("/dashboard");
+        navigate.push("/dashboard");
       } else {
         toast.error("User data not found.");
       }
@@ -134,6 +162,7 @@ const useUser = (): UseUserReturn => {
     }
 
     setLoading(true);
+    setAuthMode("basic_signup");
     try {
       const userCredential = await createUserWithEmailAndPassword(
         auth,
@@ -150,7 +179,10 @@ const useUser = (): UseUserReturn => {
         email: formData.email,
       };
 
-      await setDoc(doc(firestore_db, "users", userCredential.user.uid), userData);
+      await setDoc(
+        doc(firestore_db, "users", userCredential.user.uid),
+        userData
+      );
 
       setUser(userData);
       toast.success("Registration successful.");
@@ -164,16 +196,118 @@ const useUser = (): UseUserReturn => {
     }
   };
 
+  const onGoogleLogin = async (mode: AUTHMODE) => {
+    setLoading(true);
+    try {
+      setAuthMode(mode);
+      const provider = new GoogleAuthProvider();
+      const userCredential = await signInWithPopup(auth, provider);
+
+      if (!auth.currentUser) throw new Error("User not authenticated");
+
+      const uid = userCredential.user.uid;
+      let userData = await getUser(uid);
+
+      // If user doesn't exist in Firestore, create their profile
+      if (!userData) {
+        const newUserData = {
+          uid: uid,
+          full_name: userCredential.user.displayName || "User",
+          role: "Admin" as UserRole,
+          email: userCredential.user.email || "",
+        };
+
+        await setDoc(doc(firestore_db, "users", uid), newUserData);
+        userData = { ...newUserData, password: "", c_password: "" };
+      }
+
+      setUser({ ...userData, uid: uid });
+      navigate.push("/dashboard");
+      toast.success("Google login successful.");
+    } catch (error) {
+      const message = handleFirebaseError(
+        error,
+        "Failed to login with Google."
+      );
+      toast.error(message);
+      console.error("Google login error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onGuestLogin = async () => {
+    try {
+      setLoading(true);
+      setAuthMode("guest");
+      const guest = await signInAnonymously(auth);
+      const user = guest.user;
+
+      const guestUser: User = {
+        uid: user.uid,
+        full_name: "Guest User",
+        role: "Guest",
+        email: user.email || "guest@projectx.com",
+      };
+      setUser(guestUser);
+      navigate.push("/dashboard");
+      toast.success("Logged in as guest.");
+    } catch (error) {
+      const message = handleFirebaseError(
+        error,
+        "Failed to login with Google."
+      );
+      toast.error(message);
+      console.error("Google login error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!formData.email) {
+      toast.error("Please enter your email address first.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, formData.email);
+      toast.success("Password reset email sent. Check your inbox.");
+    } catch (error) {
+      const message = handleFirebaseError(
+        error,
+        "Failed to send password reset email."
+      );
+      toast.error(message);
+      console.error("Password reset error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      full_name: "",
+      email: "",
+      role: "Admin",
+      password: "",
+      c_password: "",
+    });
+  };
+
   const logout = async () => {
     try {
       setLoading(true);
+      setAuthMode("logout");
       await signOut(auth);
       resetUser();
+      resetForm();
       navigate.push("/");
     } catch (error) {
-      const message = handleFirebaseError(error, "Failed to register.");
+      const message = handleFirebaseError(error, "Failed to logout.");
       toast.error(message);
-      console.error("Registration error:", error);
+      console.error("Logout error:", error);
     } finally {
       setLoading(false);
     }
@@ -200,15 +334,71 @@ const useUser = (): UseUserReturn => {
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as User));
   }
 
+  const updateProfile = async (
+    userId: string,
+    profileData: Partial<User>
+  ): Promise<void> => {
+    try {
+      const userRef = doc(firestore_db, "users", userId);
+      const updateData = {
+        ...profileData,
+        updated_at: new Date().toISOString(),
+      };
+      await updateDoc(userRef, updateData);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      throw error;
+    }
+  };
+
+  const changePassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<void> => {
+    try {
+      const user = auth.currentUser;
+      if (!user || !user.email) {
+        throw new Error("No authenticated user found");
+      }
+
+      // Re-authenticate user with current password
+      const credential = EmailAuthProvider.credential(
+        user.email,
+        currentPassword
+      );
+      await reauthenticateWithCredential(user, credential);
+
+      // Update password
+      await updatePassword(user, newPassword);
+    } catch (error) {
+      console.error("Error changing password:", error);
+      if (error instanceof FirebaseError) {
+        if (error.code === "auth/wrong-password") {
+          throw new Error("Current password is incorrect");
+        } else if (error.code === "auth/weak-password") {
+          throw new Error("New password is too weak");
+        }
+      }
+      throw error;
+    }
+  };
+
   return {
     isLoading,
     formData,
+    authMode,
     handleFormData,
     onLoginUser,
     onRegisterUser,
+    onGoogleLogin,
+    onGuestLogin,
+    handleForgotPassword,
     getUser,
     fetchAllUsers,
     logout,
+    resetForm,
+    updateProfile,
+    changePassword,
   };
 };
 

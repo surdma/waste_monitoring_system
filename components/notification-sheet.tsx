@@ -24,26 +24,28 @@ import { ScrollArea } from "./ui/scroll-area";
 import { ActivityLog, AlertItem } from "@/interfaces";
 import { getPriorityConfig } from "@/utils/configs";
 import { formatDateTime } from "@/utils/formatters";
+import { useTranslations } from "next-intl";
 
 const MONTHS_LONG = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
 ] as const;
 
 
 
 
 export function NotificationSheet() {
+  const translate = useTranslations("Dashboard");
   const [alerts, setAlerts] = useState<AlertItem[]>([
     {
       id: "1",
@@ -91,22 +93,22 @@ export function NotificationSheet() {
       </SheetTrigger>
       <SheetContent>
         <SheetHeader className="flex flex-col space-y-2.5">
-          <SheetTitle>Recent Notification</SheetTitle>
+          <SheetTitle>{translate("recentNotification")}</SheetTitle>
           <SheetDescription>
             Make changes to your profile here. Click save when you&apos;re done.
           </SheetDescription>
 
           <Select>
             <SelectTrigger className="">
-              <SelectValue placeholder="Select a Month" />
+              <SelectValue placeholder={translate("select_a_month")} />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup defaultValue={MONTHS_LONG[0]}>
-                <SelectLabel>Months</SelectLabel>
+                <SelectLabel>{translate("months")}</SelectLabel>
                 {MONTHS_LONG.map((month, index) => {
                   return (
                     <SelectItem key={index} value={month}>
-                      {month}
+                      {translate(month)}
                     </SelectItem>
                   );
                 })}

@@ -8,9 +8,12 @@ import { motion } from "motion/react";
 import { RobotSystemContext } from "@/contexts/RobotSystemContext";
 import Image from "next/image";
 import Loading from "./loading";
+import { useTranslations } from "next-intl";
 
 const CameraSection = () => {
   const robotContext = useContext(RobotSystemContext);
+    const translate = useTranslations("Dashboard");
+
 
   const imgRef = useRef<HTMLImageElement>(null);
   const [prevUrl, setPrevUrl] = useState<string | null>(null);
@@ -54,7 +57,7 @@ const CameraSection = () => {
           <CardHeader className="flex justify-between items-center">
             <CardTitle className="flex items-center space-x-2">
               <Camera className="w-5 h-5" />
-              <span>Live Camera Feed</span>
+              <span>{translate("live_camera_feed")}</span>
             </CardTitle>
 
             <Switch
@@ -62,7 +65,7 @@ const CameraSection = () => {
                 robotContext?.setLiveStream(!robotContext.liveStream)
               }
             >
-              Live Stream
+              {translate("live_stream")}
             </Switch>
           </CardHeader>
 
@@ -78,7 +81,7 @@ const CameraSection = () => {
             ) : (
               <div className="text-center">
                 <Camera className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">Camera </p>
+                <p className="text-sm">{translate("camera")} </p>
                 <p className="text-xs text-slate-600">320x240 • 10fps</p>
               </div>
             )}

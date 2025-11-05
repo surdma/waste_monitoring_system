@@ -34,8 +34,10 @@ import { useSettingStore } from "@/stores/useSettingStore";
 import { useRobotStore } from "@/stores/useRobotStore";
 import { useContext } from "react";
 import { RobotSystemContext } from "@/contexts/RobotSystemContext";
+import { useTranslations } from "next-intl";
 
 const DiaglogSection: React.FC = () => {
+  const translate = useTranslations("Dashboard");
   const { user } = useUserStore();
   const robotContext = useContext(RobotSystemContext)!;
   const { robot, updateRobot } = useRobotStore();
@@ -76,18 +78,17 @@ const DiaglogSection: React.FC = () => {
             <DialogContent className="flex flex-col dark:bg-slate-900/95 backdrop-blur-xl dark:border-slate-700 overflow-hidden">
               <DialogHeader>
                 <DialogTitle className="text-2xl font-bold ">
-                  {robot?.name} - Detailed Analytics
+                  {robot?.name} - {translate("detailed_analytics")}
                 </DialogTitle>
                 <DialogDescription className="text-slate-400">
-                  Comprehensive overview and advanced controls for the
-                  autonomous waste collection robot
+                  {translate("comprehensive_overview_description")}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-6 overflow-y-scroll h-[65vh] sm:h-full scrollbar-hide">
                 {/* Status Overview */}
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   <div className="dark:bg-slate-800/50 rounded-xl p-4 border dark:border-slate-700">
-                    <Label className="text-sm font-medium ">Status</Label>
+                    <Label className="text-sm font-medium ">{translate("status")}</Label>
                     <Badge
                       className={`bg-gradient-to-r ${statusConfig.color}  mt-1`}
                     >
@@ -96,13 +97,13 @@ const DiaglogSection: React.FC = () => {
                     </Badge>
                   </div>
                   <div className="dark:bg-slate-800/50 rounded-xl p-4 border dark:border-slate-700">
-                    <Label className="text-sm font-medium ">Current Ward</Label>
+                    <Label className="text-sm font-medium ">{translate("current_ward")}</Label>
                     <p className="text-xl font-bold text-purple-400">
                       {robot?.current_ward}
                     </p>
                   </div>
                   <div className="dark:bg-slate-800/50 rounded-xl p-4 border dark:border-slate-700">
-                    <Label className="text-sm font-medium ">Efficiency</Label>
+                    <Label className="text-sm font-medium ">{translate("efficiency")}</Label>
                     <p className="text-xl font-bold text-emerald-400">
                       {robot?.efficiency}%
                     </p>
@@ -113,11 +114,11 @@ const DiaglogSection: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="dark:bg-slate-800/30 rounded-xl p-4 border dark:border-slate-700">
                     <Label className="text-lg font-semibold ">
-                      Battery Performance
+                      {translate("battery_performance")}
                     </Label>
                     <div className="mt-4 space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Current Level</span>
+                        <span className="text-slate-400">{translate("current_level")}</span>
                         <span className="font-bold text-xl ">
                           {robot?.battery_level}%
                         </span>
@@ -141,11 +142,11 @@ const DiaglogSection: React.FC = () => {
 
                   <div className="dark:bg-slate-800/30 rounded-xl p-4 border dark:border-slate-700">
                     <Label className="text-lg font-semibold ">
-                      System Status
+                      {translate("system_status")}
                     </Label>
                     <div className="mt-4 space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Signal Strength</span>
+                        <span className="text-slate-400">{translate("signal_strength")}</span>
                         <span className="font-bold ">
                           {robot?.signal_strength}%
                         </span>
@@ -167,7 +168,7 @@ const DiaglogSection: React.FC = () => {
 
                 <div className="dark:bg-slate-800/30 rounded-xl p-4 border dark:border-slate-700">
                   <Label className="text-lg font-semibold ">
-                    Recent Activity Timeline
+                    {translate("recent_activity_timeline")}
                   </Label>
                   <ScrollArea className="h-40 mt-4">
                     <div className="space-y-3">
