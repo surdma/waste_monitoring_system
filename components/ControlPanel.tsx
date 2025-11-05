@@ -42,12 +42,11 @@ type CommandMessage = {
 
 const ControlPanel: FC = () => {
   const ws = useContext(WebSocketContext);
-    const translate = useTranslations("Dashboard");
+  const translate = useTranslations("Dashboard");
 
   const robotContext = useContext(RobotSystemContext);
-  const {robot} = useRobotStore();
+  const { robot } = useRobotStore();
   const { user } = useUserStore();
-
 
   const connection_status = robot?.connection_status === "Offline";
 
@@ -70,13 +69,21 @@ const ControlPanel: FC = () => {
       command: "reverse",
       icon: <ArrowDown className="w-4 h-4" />,
     },
-    { name: translate("left"), command: "left", icon: <ArrowLeft className="w-4 h-4" /> },
+    {
+      name: translate("left"),
+      command: "left",
+      icon: <ArrowLeft className="w-4 h-4" />,
+    },
     {
       name: translate("right"),
       command: "right",
       icon: <ArrowRight className="w-4 h-4" />,
     },
-    { name: translate("stop"), command: "stop", icon: <Power className="w-4 h-4" /> },
+    {
+      name: translate("stop"),
+      command: "stop",
+      icon: <Power className="w-4 h-4" />,
+    },
   ];
 
   const SPEED_CONTROLS: Control[] = [
@@ -92,7 +99,6 @@ const ControlPanel: FC = () => {
     },
   ];
 
-  
   const WASTE_CONTROLS: Control[] = [
     {
       name: translate("dispose"),
@@ -135,7 +141,7 @@ const ControlPanel: FC = () => {
       className={`flex items-center justify-center ${
         control.command === "stop" ||
         control.command === "pause" ||
-         control.command === "dispose"
+        control.command === "dispose"
           ? "bg-red-500 text-white border-red-600 hover:bg-red-600 dark:bg-red-600 dark:text-white dark:border-red-700 dark:hover:bg-red-700"
           : "bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600 dark:bg-emerald-600 dark:text-white dark:border-emerald-700 dark:hover:bg-emerald-700"
       } disabled:opacity-20 disabled:cursor-not-allowed`}
@@ -248,7 +254,6 @@ const ControlPanel: FC = () => {
         </AnimatePresence>
       </Card>
 
-   
       {/* Waste Management Controls */}
       <Card className="bg-white dark:bg-slate-800/50 border-gray-200 dark:border-slate-700/50">
         <CardHeader
@@ -315,9 +320,7 @@ const ControlPanel: FC = () => {
         </AnimatePresence>
       </Card>
 
-  
-
-      {user && user.role === "Admin" && (
+      {/* {user && user.role === "Admin" && (
         <Card className="bg-white dark:bg-slate-800/50 border-gray-200 dark:border-slate-700/50">
           <CardHeader>
             <CardTitle className="text-sm text-gray-900 dark:text-gray-100">
@@ -370,7 +373,7 @@ const ControlPanel: FC = () => {
             </div>
           </CardContent>
         </Card>
-      )}
+      )} */}
     </TabsContent>
   );
 };
