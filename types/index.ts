@@ -45,3 +45,54 @@ export type SensorType =
   | "nh3_ppm"
   | "ppm"
   | "smoke_ppm";
+
+// Runtime constants for Zod validation (keep types above unchanged)
+export const RobotStatusValues = [
+  "Active",
+  "Idle",
+  "Maintenance",
+  "Charging",
+  "Emergency",
+] as const;
+
+export const AlertPriorityValues = ["Critical", "High", "Medium", "Low"] as const;
+
+export const AirQualityStatusValues = [
+  "Excellent",
+  "Good",
+  "Moderate",
+  "Poor",
+  "Hazardous",
+] as const;
+
+export const BinStatusValues = [
+  "Empty",
+  "Low",
+  "Medium",
+  "High",
+  "Critical",
+  "Overflow",
+] as const;
+
+export const CollectionPriorityValues = [
+  "Low",
+  "Medium",
+  "High",
+  "Critical",
+  "Emergency",
+] as const;
+
+export const DisinfectantStatusValues = [
+  "Full",
+  "Good",
+  "Low",
+  "Critical",
+  "Empty",
+] as const;
+
+export const DisinfectantConcentrationValues = [
+  "High",
+  "Adequate",
+  "Low",
+  "Depleted",
+] as const;

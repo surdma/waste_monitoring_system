@@ -2,7 +2,7 @@
 "use client";
 
 import { formatFullDateTime } from "@/utils/formatters";
-import { BinData } from "@/interfaces";
+import { ChartData } from "@/interfaces";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { getChartLabel } from "@/utils/configs";
 import ReactECharts from "echarts-for-react";
@@ -13,16 +13,16 @@ interface CardProp {
   color: string;
 }
 
-type SensorType = keyof Pick<
-  BinData,
-  "waste_level_percent" | "aqi" | "alcohol_ppm" | "benzene_ppm" | "co2_ppm" | "co_ppm" | "h2s_ppm" | "hydrogen_ppm" | "nh3_ppm" | "ppm" | "smoke_ppm"
+type ChartSensorKey = keyof Pick<
+  ChartData,
+  "waste_level" | "aqi_level" | "temperature" | "disinfectant_level"
 >;
 
 interface AnalyticCardProps {
   title: string;
-  chart_key: SensorType;
+  chart_key: ChartSensorKey;
   metrics?: CardProp[];
-  chart_data: BinData[] | undefined;
+  chart_data: ChartData[] | undefined;
 }
 
 const AnalyticCard: React.FC<AnalyticCardProps> = ({
@@ -31,32 +31,35 @@ const AnalyticCard: React.FC<AnalyticCardProps> = ({
   chart_data,
   chart_key,
 }) => {
-  // Determine unit and max value for y-axis based on chart_key
-  const getUnitAndMax = (key: SensorType) => {
+  const getUnitAndMax = (key: ChartSensorKey) => {
     switch (key) {
-      case "aqi":
-        return { unit: "", yMax: 500 }; // AQI is unitless, typical max 500
-      case "waste_level_percent":
-        return { unit: "%", yMax: 100 }; // Waste level is in percentage
+      case "waste_level":
+        return { unit: "%", yMax: 100 };
+      case "aqi_level":
+        return { unit: "%", yMax: 100 };
+      case "disinfectant_level":
+        return { unit: "%", yMax: 100 };
+      case "temperature":
+        return { unit: "°C", yMax: 100 };
       default:
-        return { unit: "ppm", yMax: 1000 }; // Default for gas concentrations
+        return { unit: "", yMax: 100 };
     }
   };
 
   const { unit, yMax } = getUnitAndMax(chart_key);
 
-  // Sort data by timestamp to ensure chronological order
   const sortedData = chart_data
     ? [...chart_data].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
     : [];
 
-  // Prepare chart data, filtering out invalid values
-  const chartData = sortedData
-    .filter((d) => d[chart_key] != null && !isNaN(new Date(d.timestamp).getTime()))
+  const chartSeries = sortedData
+    .filter((d) => (d as any)[chart_key] != null && !isNaN(new Date(d.timestamp).getTime()))
     .map((d) => [
       new Date(d.timestamp).getTime(),
-      d[chart_key],
+      (d as any)[chart_key],
     ]);
+
+  const label = getChartLabel(chart_key as any) || title;
 
   const chartOptions = {
     tooltip: {
@@ -66,12 +69,8 @@ const AnalyticCard: React.FC<AnalyticCardProps> = ({
         const value = params[0]?.data[1] ?? "N/A";
         return `
           <div class="bg-slate-800/90 border border-slate-700/50 p-2 rounded">
-            <p class="text-[#fff] text-sm">${formatFullDateTime(
-              date.toISOString()
-            )}</p>
-            <p class="text-base text-[#60a5fa]">${getChartLabel(
-              chart_key
-            )}: ${value}${unit}</p>
+            <p class="text-[#fff] text-sm">${formatFullDateTime(date.toISOString())}</p>
+            <p class="text-base text-[#60a5fa]">${label}: ${value}${unit}</p>
           </div>
         `;
       },
@@ -87,34 +86,19 @@ const AnalyticCard: React.FC<AnalyticCardProps> = ({
       },
     },
     dataZoom: [
-      {
-        type: "slider",
-        xAxisIndex: 0,
-        start: 0,
-        end: 100,
-        height: 25,
-        textStyle: { color: "#94a3b8" },
-      },
-      {
-        type: "inside",
-        xAxisIndex: 0,
-        start: 0,
-        end: 100,
-      },
+      { type: "slider", xAxisIndex: 0, start: 0, end: 100, height: 25, textStyle: { color: "#94a3b8" } },
+      { type: "inside", xAxisIndex: 0, start: 0, end: 100 },
     ],
     xAxis: {
       type: "time",
       name: "Time",
       nameTextStyle: { color: "#94a3b8" },
-      min: chartData.length ? chartData[0][0] : Date.now() - 24 * 60 * 60 * 1000,
-      max: chartData.length ? chartData[chartData.length - 1][0] : Date.now(),
+      min: chartSeries.length ? chartSeries[0][0] : Date.now() - 24 * 60 * 60 * 1000,
+      max: chartSeries.length ? chartSeries[chartSeries.length - 1][0] : Date.now(),
       axisLabel: {
         formatter: (value: number) => {
           const date = new Date(value);
-          return `${date.getHours().toString().padStart(2, "0")}:${date
-            .getMinutes()
-            .toString()
-            .padStart(2, "0")}`;
+          return `${date.getHours().toString().padStart(2, "0")}:${date.getMinutes().toString().padStart(2, "0")}`;
         },
         color: "#94a3b8",
       },
@@ -122,26 +106,23 @@ const AnalyticCard: React.FC<AnalyticCardProps> = ({
     },
     yAxis: {
       type: "value",
-      name: getChartLabel(chart_key),
+      name: label,
       nameTextStyle: { color: "#94a3b8" },
-      axisLabel: {
-        color: "#94a3b8",
-        formatter: `{value}${unit}`,
-      },
+      axisLabel: { color: "#94a3b8", formatter: `{value}${unit}` },
       splitLine: { lineStyle: { color: "#475569" } },
       min: 0,
       max: yMax,
     },
     series: [
       {
-        name: getChartLabel(chart_key),
+        name: label,
         type: "line",
-        data: chartData,
+        data: chartSeries,
         smooth: true,
         showSymbol: false,
         lineStyle: { color: "#60a5fa", width: 2 },
         itemStyle: { color: "#60a5fa" },
-        progressive: 1000, // Optimize for large datasets
+        progressive: 1000,
       },
     ],
     backgroundColor: "transparent",
@@ -155,19 +136,13 @@ const AnalyticCard: React.FC<AnalyticCardProps> = ({
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {chartData.length === 0 || !chart_data ? (
+          {chartSeries.length === 0 || !chart_data ? (
             <div className="text-center py-8">
-              <p className="text-sm text-slate-400">
-                No {getChartLabel(chart_key)} data available
-              </p>
+              <p className="text-sm text-slate-400">No {label} data available</p>
             </div>
           ) : (
             <div className="h-80">
-              <ReactECharts
-                option={chartOptions}
-                style={{ height: "100%", width: "100%" }}
-                opts={{ renderer: "canvas" }}
-              />
+              <ReactECharts option={chartOptions} style={{ height: "100%", width: "100%" }} opts={{ renderer: "canvas" }} />
             </div>
           )}
         </div>
@@ -176,13 +151,8 @@ const AnalyticCard: React.FC<AnalyticCardProps> = ({
         {metrics && (
           <div className="w-full flex justify-evenly gap-4 text-center">
             {metrics.map((metric, idx) => (
-              <div
-                key={idx}
-                className="w-full border-2 dark:bg-slate-800/50 rounded-lg p-3"
-              >
-                <div className={`text-lg font-bold text-${metric.color}-400`}>
-                  {metric.value}
-                </div>
+              <div key={idx} className="w-full border-2 dark:bg-slate-800/50 rounded-lg p-3">
+                <div className={`text-lg font-bold text-${metric.color}-400`}>{metric.value}</div>
                 <div className="text-xs text-slate-400">{metric.title}</div>
               </div>
             ))}

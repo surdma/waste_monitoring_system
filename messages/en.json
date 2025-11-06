@@ -476,6 +476,7 @@
     "storage_conditions": "Storage Conditions",
     "air_quality_standards":"Air Quality Standards",
     "disinfection_protocols": "Disinfection Protocols",
-    "who_guidelines_followed": "Who Guidelines Followed"
+    "who_guidelines_followed": "Who Guidelines Followed",
+    "waste_level_fills": "Waste Level Fills"
   }
 }

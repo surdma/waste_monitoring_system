@@ -30,7 +30,7 @@ export default function DashboardLayout({
   return (
     <ProtectedRoute>
       <SidebarProvider defaultChecked={defaultOpen}>
-        {/* <AppSidebar /> */}
+        <AppSidebar />
         <WebSocketContext.Provider value={ws}>
           <main className="flex w-full min-h-screen">
             <div className="flex-1 flex w-full flex-col overflow-hidden">

@@ -21,7 +21,52 @@ import { getTranslation } from "@/utils/formatters";
 import { FileText, HospitalIcon, MonitorIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
+import { z } from "zod";
+import { useQuery } from "@tanstack/react-query";
+
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "http://127.0.0.1:8000";
+
+const CollectionPriorityZ = z.enum([
+  "Low",
+  "Medium",
+  "High",
+  "Critical",
+  "Emergency",
+]);
+const BinStatusZ = z.enum([
+  "Empty",
+  "Low",
+  "Medium",
+  "High",
+  "Critical",
+  "Overflow",
+]);
+
+const WardDataZ = z.object({
+  id: z.string(),
+  name: z.string(),
+  last_inspection: z.string().transform((s) => new Date(s)),
+  bin_id: z.string(),
+  collection_priority: CollectionPriorityZ,
+  priority_score: z.number(),
+  location: z.string(),
+  fill_level: z.number().min(0).max(100),
+  capacity: z.number().optional(), // optional in backend; UI doesn’t rely on it here
+  last_emptied: z.string().transform((s) => new Date(s)),
+  last_update: z.string().transform((s) => new Date(s)),
+  status: BinStatusZ,
+  temperature: z.number(),
+  weight: z.number().optional(),
+  segregation_type: z.string().optional(),
+  collections_today: z.number(),
+  estimated_full_time: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((s) => (s ? new Date(s) : undefined)),
+  last_maintenance: z.string().transform((s) => new Date(s)),
+});
 
 const robot_activities = [
   {
@@ -71,6 +116,21 @@ const trends = [
   },
 ];
 
+async function fetchWards(): Promise<WardData[]> {
+  const res = await fetch(`${BASE_URL}/wards`, {
+    headers: { "Content-Type": "application/json" },
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to load wards: ${res.status}`);
+  }
+  const json = await res.json();
+  const parsed = z.array(WardDataZ).safeParse(json);
+  if (!parsed.success) {
+    throw new Error("Invalid ward data shape");
+  }
+  return parsed.data as WardData[];
+}
+
 export default function Overview() {
   const translate = useTranslations("Dashboard");
 
@@ -78,16 +138,19 @@ export default function Overview() {
 
   const { robot } = useRobotStore();
 
-  const average_fill_level = robotContext?.wards.reduce(
-    (acc, ward) => acc + ward.fill_level,
-    0
-  );
-  // average fill level across all wards converted to percentage
+  const {
+    data: wards = [],
+    isLoading: wardsLoading,
+    error: wardsErrorObj,
+    refetch,
+  } = useQuery({
+    queryKey: ["wards"],
+    queryFn: fetchWards,
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
+  });
 
-  const avg_fill_level =
-    robotContext && robotContext.wards.length > 0
-      ? average_fill_level! / robotContext.wards.length
-      : 0;
+  const wardsError = wardsErrorObj ? (wardsErrorObj as Error).message : null;
 
   return (
     <>
@@ -128,12 +191,34 @@ export default function Overview() {
               <div className="flex flex-col space-y-2">
                 <div className="flex justify-between text-base">
                   <span>{`${translate("average_fill_level")}`}</span>
-                  <span>{`${avg_fill_level}%`}</span>
+                  <span>
+                    {wards.length
+                      ? `${Math.round(
+                          wards.reduce(
+                            (acc, w) => acc + (w.fill_level || 0),
+                            0
+                          ) / wards.length
+                        )}%`
+                      : wardsLoading
+                      ? "Loading..."
+                      : "—"}
+                  </span>
                 </div>
                 <div className="w-full bg-slate-700 rounded-full h-2">
                   <motion.div
                     initial={{ width: 0 }}
-                    animate={{ width: `${avg_fill_level}%` }}
+                    animate={{
+                      width: `${
+                        wards.length
+                          ? Math.round(
+                              wards.reduce(
+                                (acc, w) => acc + (w.fill_level || 0),
+                                0
+                              ) / wards.length
+                            )
+                          : 0
+                      }%`,
+                    }}
                     transition={{ duration: 1, ease: "easeOut" }}
                     className={`h-2 rounded-full transition-all duration-1000 bg-${getStatusColor(
                       "good"
@@ -144,7 +229,31 @@ export default function Overview() {
               </div>
             </div>
 
-            <WardSection wards={initialWards} />
+            {wardsLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {[0, 1, 2].map((i) => (
+                  <Card key={i} className="w-full backdrop-blur-sm">
+                    <CardHeader className="animate-pulse">
+                      <div className="h-6 bg-slate-700 rounded w-2/3" />
+                    </CardHeader>
+                    <CardContent className="p-4 space-y-2 animate-pulse">
+                      <div className="flex justify-between text-base">
+                        <div className="h-4 bg-slate-700 rounded w-24" />
+                        <div className="h-4 bg-slate-700 rounded w-10" />
+                      </div>
+                      <div className="w-full bg-slate-700 rounded-full h-2" />
+                    </CardContent>
+                    <CardFooter className="flex justify-end animate-pulse">
+                      <div className="h-8 bg-slate-700 rounded w-24" />
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            ) : wardsError ? (
+              <div className="text-red-400">{wardsError}</div>
+            ) : (
+              <WardSection wards={wards} />
+            )}
 
             <div className="">
               <h3 className="font-bold text-2xl my-6">{`${translate(
@@ -200,13 +309,10 @@ export default function Overview() {
                       key={index}
                       title={trend.name}
                       chart_data={[]}
-                      // timeRange={"24h"}
-                      // setTimeRange={() => {}}
                       chart_key={trend.sensor_type as SensorType}
                       metrics={[]}
                     />
                   );
-                
                 })}
               </div>
             </div> */}

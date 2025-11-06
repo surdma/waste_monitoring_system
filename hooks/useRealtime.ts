@@ -1,20 +1,5 @@
-import {
-  initialAirQuality,
-  initialDisinfectantConcentration,
-  initialDisinfectantSystems,
-  initialWardActivityLogs,
-  initialWardAlerts,
-  initialWards,
-} from "@/constants/data";
-import {
-  AirQualityData,
-  ActivityLogEntry,
-  WardAlert,
-  DisinfectantConcentrationData,
-  DisinfectantSystem,
-  WardData,
-  BinData,
-} from "@/interfaces";
+import { ChartData } from "@/interfaces";
+
 import { firestore_db } from "@/lib/firebase";
 import {
   collection,
@@ -26,38 +11,52 @@ import {
 } from "firebase/firestore";
 import { useEffect, useState } from "react";
 
-const useRealtime = (binId: string = "BIN-001") => {
-  const [wards, setWards] = useState<WardData[]>(initialWards);
-  const [airQuality, setAirQuality] =
-    useState<AirQualityData[]>(initialAirQuality);
-  const [disinfectantSystems, setDisinfectantSystems] = useState<
-    DisinfectantSystem[]
-  >(initialDisinfectantSystems);
-  const [disinfectantConcentration, setDisinfectantConcentration] = useState<
-    DisinfectantConcentrationData[]
-  >(initialDisinfectantConcentration);
-  const [activityLogs, setActivityLogs] = useState<ActivityLogEntry[]>(
-    initialWardActivityLogs
-  );
-  const [wardAlerts, setWardAlerts] = useState<WardAlert[]>(initialWardAlerts);
-  const [binData, setBinData] = useState<BinData[]>([]);
+const clampPct = (v: number | undefined) =>
+  Math.max(0, Math.min(100, typeof v === "number" ? v : 0));
+
+const useRealtime = (wardId: string, binId: string) => {
+  const [binData, setBinData] = useState<ChartData[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [chartData, setChartData] = useState<ChartData[]>([]);
 
   useEffect(() => {
     const readingsRef = collection(
       firestore_db,
-      `sensors/A/bins/${binId}/readings`
+      `sensors/${wardId}/bins/${binId}/readings`
     );
     const q = query(readingsRef, orderBy("timestamp", "desc"));
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
         try {
-          const data = snapshot.docs.map((doc) => ({
-            ...doc.data(),
-            bin_id: doc.data().bin_id || binId,
-          } as BinData));
-          setBinData(data);
+          const chartRows: ChartData[] = snapshot.docs.map((doc) => {
+            const d = doc.data();
+            const timestamp =
+              typeof d.timestamp === "string"
+                ? d.timestamp
+                : d.timestamp?.toDate?.()?.toISOString?.() ?? new Date().toISOString();
+            const waste_level = clampPct(d.waste_level_percent);
+            const aqi_level = clampPct(
+              typeof d.aqi_percent === "number"
+                ? d.aqi_percent
+                : typeof d.air_quality_ratio === "number"
+                ? d.air_quality_ratio * 100
+                : 0
+            );
+            const disinfectant_level = d.spray_activated ? 100 : 0;
+
+            return {
+              timestamp,
+              ward: wardId,
+              bin_id: d.bin_id || binId,
+              waste_level,
+              aqi_level,
+              temperature: typeof d.temperature === "number" ? d.temperature : 0,
+              disinfectant_level,
+            };
+          });
+
+          setChartData(chartRows);
           setError(null);
         } catch (err) {
           console.error("Error processing Firestore data:", err);
@@ -71,22 +70,11 @@ const useRealtime = (binId: string = "BIN-001") => {
     );
 
     return () => unsubscribe();
-  }, [binId]);
+  }, [wardId, binId]);
 
   return {
-    wards,
-    setWards,
-    airQuality,
-    setAirQuality,
-    disinfectantSystems,
-    setDisinfectantSystems,
-    disinfectantConcentration,
-    setDisinfectantConcentration,
-    activityLogs,
-    setActivityLogs,
-    wardAlerts,
-    setWardAlerts,
     binData,
+    chartData,
     error,
   };
 };
