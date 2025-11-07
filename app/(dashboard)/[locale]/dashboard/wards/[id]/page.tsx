@@ -19,7 +19,7 @@ import {
 import { motion } from "motion/react";
 import { useState } from "react";
 import MetricSection from "@/components/MetricSection";
-import {  Metric, WardData } from "@/interfaces";
+import { Metric, WardData } from "@/interfaces";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   getAirQualityConfig,
@@ -114,7 +114,8 @@ function WardContent({ ward }: { ward: string }) {
 
   const defaultBinId = wardDetail?.bins[0]?.bin_id ?? "BIN-001";
 
-  const binData = wardDetail?.bins.filter((d) => d.bin_id === defaultBinId) || [];
+  const binData =
+    wardDetail?.bins.filter((d) => d.bin_id === defaultBinId) || [];
 
   // Real-time readings subscription for charts
   // Replace with your updated hook that takes ward and binId
@@ -207,7 +208,7 @@ function WardContent({ ward }: { ward: string }) {
           current_ward.last_inspection
         )}`}
       >
-        <div className="flex items-center space-x-3">
+        {/* <div className="flex items-center space-x-3">
           {user?.role === "Guest" && (
             <Button onClick={() => setComplaintModalOpen(true)}>
               <MessageSquare className="w-4 h-4 mr-2" />
@@ -229,7 +230,7 @@ function WardContent({ ward }: { ward: string }) {
               </Button>
             </div>
           )}
-        </div>
+        </div> */}
       </PageHeader>
 
       {chartError && (
@@ -246,9 +247,21 @@ function WardContent({ ward }: { ward: string }) {
           chart_key="waste_level"
           chart_data={analyticsData}
           metrics={[
-            { title: "Max Waste Level", value: `${maxWasteLevel}%`, color: "emerald" },
-            { title: "Min Waste Level", value: `${minWasteLevel}%`, color: "blue" },
-            { title: "Avg Waste Level", value: `${avgWasteLevel.toFixed(1)}%`, color: "yellow" },
+            {
+              title: "Max Waste Level",
+              value: `${maxWasteLevel}%`,
+              color: "emerald",
+            },
+            {
+              title: "Min Waste Level",
+              value: `${minWasteLevel}%`,
+              color: "blue",
+            },
+            {
+              title: "Avg Waste Level",
+              value: `${avgWasteLevel.toFixed(1)}%`,
+              color: "yellow",
+            },
           ]}
         />
       </div>
@@ -259,7 +272,11 @@ function WardContent({ ward }: { ward: string }) {
           chart_key="aqi_level"
           chart_data={analyticsData}
           metrics={[
-            { title: "Air Quality Index", value: `${avgAirQuality.toFixed(1)}%`, color: "green" },
+            {
+              title: "Air Quality Index",
+              value: `${avgAirQuality.toFixed(1)}%`,
+              color: "green",
+            },
             { title: "Max AQI", value: `${maxAirQuality}%`, color: "emerald" },
             { title: "Min AQI", value: `${minAirQuality}%`, color: "blue" },
           ]}
@@ -360,7 +377,8 @@ const WardMonitoringPanels: React.FC<{
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 px-6 my-6">
-\      <motion.div
+      \{" "}
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
@@ -484,7 +502,6 @@ const WardMonitoringPanels: React.FC<{
           </CardContent>
         </Card>
       </motion.div>
-
       {/* Gas Pollutant Monitoring (original UI) */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -527,16 +544,17 @@ const WardMonitoringPanels: React.FC<{
                   </h4>
 
                   <div className="flex flex-col space-y-2">
-                      {['Gas pollutant concentration levels', 'Airborne contaminant detection', 'Real-time air quality assessment'].map((item) => (
-                    <div key={item} className="flex items-center space-x-2">
-                      <CheckCircle className="w-4 h-4 text-green-500" />
-                      <span className="text-sm">{item}</span>
-                    </div>
-                  ))
-                }
+                    {[
+                      "Gas pollutant concentration levels",
+                      "Airborne contaminant detection",
+                      "Real-time air quality assessment",
+                    ].map((item) => (
+                      <div key={item} className="flex items-center space-x-2">
+                        <CheckCircle className="w-4 h-4 text-green-500" />
+                        <span className="text-sm">{item}</span>
+                      </div>
+                    ))}
                   </div>
-               
-              
                 </div>
               </div>
             ) : (
@@ -548,7 +566,6 @@ const WardMonitoringPanels: React.FC<{
           </CardContent>
         </Card>
       </motion.div>
-
       {/* Disinfectant System (original UI) */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
