@@ -66,7 +66,7 @@ const MetricSection: React.FC<{ metrics: Metric[] }> = ({ metrics }) => {
                           {getTranslation(metric.status, translate)}
                         </Badge>
                         <p className="text-xs text-slate-400 mt-1">
-                          {Math.round((metric.value / 100) * 150)}L / {150}L
+                          {Math.round((metric.value / 100) * 100)}%
                         </p>
                       </>
                     )}

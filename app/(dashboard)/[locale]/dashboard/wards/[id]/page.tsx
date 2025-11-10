@@ -167,7 +167,7 @@ function WardContent({ ward }: { ward: string }) {
       id: 1,
       title: translate("air_quality_index"),
       value: avgAirQuality.toFixed(1),
-      status: translate("unknown"),
+      // status: translate("unknown"),
     },
     {
       id: 2,
@@ -175,14 +175,14 @@ function WardContent({ ward }: { ward: string }) {
       caption: translate("completed_today"),
       value: current_ward?.collections_today ?? 0,
     },
+    // {
+    //   id: 3,
+    //   title: translate("active_alerts"),
+    //   caption: translate("no_active_alerts"),
+    //   value: 0,
+    // },
     {
       id: 3,
-      title: translate("active_alerts"),
-      caption: translate("no_active_alerts"),
-      value: 0,
-    },
-    {
-      id: 4,
       title: translate("collection_priority"),
       value: avgWasteLevel.toFixed(0),
       status: current_ward?.collection_priority || "Low",
